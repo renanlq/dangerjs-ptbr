@@ -1,0 +1,1517 @@
+<title>Danger JS para Salesforce</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Tema claro único, paleta de azuis Salesforce. Layout: barra global azul-marinho e cabeçalho de página no estilo Lightning; navegação vertical em card à esquerda, cards brancos sobre fundo cinza à direita. */
+:root {
+  --bg: #F4F7FC;
+  --surface: #FFFFFF;
+  --sunken: #EEF4FF;
+  --th: #EEF4FF;
+  --ink: #181818;
+  --muted: #4A5A72;
+  --line: #C9D7EE;
+  --accent: #0176D3;
+  --accent-strong: #014486;
+  --accent-soft: #EEF4FF;
+  --on-accent: #FFFFFF;
+  --navy: #032D60;
+  --sky: #1B96FF;
+  --sky-soft: #D8E6FE;
+  --on-navy: #FFFFFF;
+  --fail: #BA0517;
+  --fail-soft: #FEF1EE;
+  --warn: #8C4B02;
+  --warn-soft: #FEF5E6;
+  --msg: #056764;
+  --msg-soft: #DEF9F3;
+  --ok: #2E844A;
+  --ok-soft: #EBF7E6;
+  --code-bg: #F8FBFF;
+  --code-head: #D8E6FE;
+  --code-hover: #C3D8FC;
+  --code-fg: #032D60;
+  --code-muted: #014486;
+  --hl-key: #0176D3;
+  --hl-str: #2E844A;
+  --hl-com: #6B7C96;
+  --hl-num: #A96404;
+  --hl-title: #014486;
+  --hl-attr: #BA0517;
+  --hl-built: #7526E3;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 4px;
+  --shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+}
+:root { color-scheme: light; }
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+code { font-family: var(--font-mono); font-size: 0.86em; }
+:not(pre) > code {
+  background: var(--sunken); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere;
+}
+h1, h2, h3, h4 { color: var(--navy); font-family: var(--font-display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.005em; }
+h3 { font-size: 1.125rem; font-weight: 700; }
+p { margin: 0; }
+.wrap {
+  max-width: 1200px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Barra global e cabeçalho ---------- */
+.global-bar { background: linear-gradient(90deg, var(--navy), var(--accent-strong)); color: var(--on-navy); }
+.global-bar .wrap { display: flex; align-items: center; gap: 14px; padding-block: 12px; }
+.waffle { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; flex: none; }
+.waffle i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-navy); }
+.app-name { font-weight: 700; font-size: 1rem; }
+.bar-sep { width: 1px; height: 20px; background: var(--on-navy); opacity: 0.35; }
+.bar-meta { font-size: 0.85rem; opacity: 0.8; }
+.hero { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--surface) 0%, var(--sky-soft) 160%); box-shadow: var(--shadow); }
+.hero .wrap {
+  padding-block: 32px;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center;
+}
+.ph-title { display: flex; gap: 14px; align-items: flex-start; }
+.icon-tile {
+  flex: none; width: 48px; height: 48px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center;
+}
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.hero h1 {
+  font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.1;
+  margin-top: 4px;
+}
+.hero h1 span { color: var(--accent); }
+.hero .lede { margin-top: 18px; font-size: 1.1rem; color: var(--muted); max-width: 56ch; }
+.hero .lede strong { color: var(--ink); font-weight: 600; }
+.hero-meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.9rem; color: var(--muted); }
+.hero-meta code { background: var(--sunken); }
+
+/* Mini comentário de PR */
+.pr-comment { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; min-width: 0; box-shadow: var(--shadow); }
+.pr-comment header {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line);
+  background: var(--surface); font-size: 0.85rem;
+}
+.avatar {
+  width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: var(--accent);
+}
+.pr-comment header b { font-weight: 600; }
+.pr-comment header span { color: var(--muted); }
+.pr-comment .body { padding: 12px 14px; display: grid; gap: 8px; font-size: 0.9rem; }
+
+/* ---------- Layout principal ---------- */
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; }
+.toc ol {
+  list-style: none; margin: 0; padding: 8px 0; display: grid; gap: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.toc a {
+  display: block; padding: 7px 14px; border-left: 4px solid transparent;
+  color: var(--ink); text-decoration: none; font-size: 0.9rem; line-height: 1.35;
+}
+.toc a small { display: block; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.toc a:hover { background: var(--sunken); }
+.toc a.active { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+main { min-width: 0; display: grid; gap: 72px; }
+section { scroll-margin-top: 24px; display: grid; gap: 20px; min-width: 0; }
+.sec-head { display: grid; gap: 8px; }
+.level-tag {
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.75rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.level-tag .bars { display: inline-flex; gap: 3px; }
+.level-tag .bars i { width: 14px; height: 6px; background: var(--line); border-radius: 1px; }
+.level-tag .bars i.on { background: var(--accent); }
+.prose { display: grid; gap: 14px; max-width: 70ch; }
+.prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.muted { color: var(--muted); }
+
+/* Fluxo */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow); }
+.flow li { list-style: none; padding: 16px; display: grid; gap: 6px; align-content: start; position: relative; min-width: 0; }
+.flow li + li { border-left: 1px solid var(--line); }
+.flow ol { display: contents; }
+.flow .n { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); font-weight: 600; }
+.flow b { font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+.flow span { font-size: 0.88rem; color: var(--muted); }
+
+/* Tabelas */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 700; background: var(--th); }
+
+/* Severidade */
+.sev { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.sev::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.sev.fail { color: var(--fail); background: var(--fail-soft); }
+.sev.warn { color: var(--warn); background: var(--warn-soft); }
+.sev.msg { color: var(--msg); background: var(--msg-soft); }
+.sev.md { color: var(--accent); background: var(--accent-soft); }
+.sev.ok { color: var(--ok); background: var(--ok-soft); }
+
+/* Código */
+.code { border-radius: var(--radius); overflow: hidden; background: var(--code-bg); min-width: 0; border: 1px solid var(--line); }
+.code-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 10px 8px 14px; background: var(--code-head); color: var(--code-muted);
+  font-family: var(--font-mono); font-size: 0.78rem;
+}
+.code-head .fname { color: var(--code-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.copy {
+  font: inherit; font-size: 0.75rem; color: var(--code-fg); background: transparent; border: 1px solid var(--sky);
+  border-radius: 4px; padding: 3px 10px; cursor: pointer; flex: none;
+}
+.copy:hover { background: var(--code-hover); }
+.code pre { margin: 0; overflow-x: auto; padding: 14px 16px 16px; }
+.code pre code { font-size: 0.83rem; line-height: 1.6; color: var(--code-fg); background: none; padding: 0; white-space: pre; display: block; }
+.hljs-keyword, .hljs-meta .hljs-keyword, .hljs-selector-tag { color: var(--hl-key); }
+.hljs-string, .hljs-regexp, .hljs-template-string, .hljs-symbol { color: var(--hl-str); }
+.hljs-comment, .hljs-quote { color: var(--hl-com); font-style: italic; }
+.hljs-number, .hljs-literal { color: var(--hl-num); }
+.hljs-title, .hljs-title.function_, .hljs-section { color: var(--hl-title); }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-name, .hljs-tag { color: var(--hl-attr); }
+.hljs-built_in, .hljs-type, .hljs-variable.language_, .hljs-params { color: var(--hl-built); }
+.hljs-subst { color: var(--code-fg); }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.note {
+  border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: var(--radius);
+  font-size: 0.93rem; max-width: 75ch;
+}
+.note b { font-weight: 600; }
+
+/* Árvore do repositório */
+.tree {
+  font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.75; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 16px; margin: 0; overflow-x: auto; white-space: pre; color: var(--muted);
+}
+.tree b { color: var(--ink); font-weight: 600; }
+.tree em { color: var(--accent); font-style: normal; }
+
+/* Abas */
+.tabs { display: flex; flex-wrap: wrap; gap: 0 4px; border-bottom: 1px solid var(--line); }
+.tab {
+  font: inherit; font-size: 0.9rem; font-weight: 600; padding: 10px 14px; margin-bottom: -1px;
+  border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); cursor: pointer;
+}
+.tab:hover { color: var(--ink); border-bottom-color: var(--line); }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.chip {
+  font: inherit; font-size: 0.875rem; font-weight: 600; padding: 6px 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--accent); border-radius: var(--radius); cursor: pointer;
+}
+.chip:hover { background: var(--sunken); }
+.chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.panel { display: grid; gap: 14px; }
+details.full { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+details.full summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+details.full[open] summary { border-bottom: 1px solid var(--line); }
+details.full .code { border-radius: 0 0 var(--radius) var(--radius); }
+
+/* ---------- Simulador ---------- */
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; box-shadow: var(--shadow); }
+.card-h {
+  padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 1rem; font-weight: 700; color: var(--ink);
+}
+.card-b { padding: 16px; display: grid; gap: 14px; }
+.scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+label.f { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+input[type="text"], input[type="number"], textarea {
+  font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 4px; padding: 8px 10px; width: 100%;
+}
+textarea { resize: vertical; }
+.row3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.files { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 4px; }
+.files li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.files li:last-child { border-bottom: 0; }
+.files li.sel { background: var(--accent-soft); }
+.files li.off .fbtn { color: var(--muted); text-decoration: line-through; }
+.files input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.st { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; width: 20px; text-align: center; border-radius: 3px; padding: 1px 0; }
+.st.A { color: var(--ok); background: var(--ok-soft); }
+.st.M { color: var(--warn); background: var(--warn-soft); }
+.st.D { color: var(--fail); background: var(--fail-soft); }
+.fbtn {
+  font-family: var(--font-mono); font-size: 0.76rem; text-align: left; background: none; border: 0; padding: 0; color: var(--ink);
+  cursor: pointer; overflow-wrap: anywhere; line-height: 1.4;
+}
+.fbtn .dir { color: var(--muted); }
+#editor { font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.55; min-height: 220px; white-space: pre; overflow-x: auto; }
+.hint { font-size: 0.82rem; color: var(--muted); }
+
+.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.res-group { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.res-group h4 {
+  font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+  padding: 7px 12px; display: flex; gap: 8px; align-items: center;
+}
+.res-group.fail h4 { color: var(--fail); background: var(--fail-soft); }
+.res-group.warn h4 { color: var(--warn); background: var(--warn-soft); }
+.res-group.msg h4 { color: var(--msg); background: var(--msg-soft); }
+.res-item { padding: 9px 12px; border-top: 1px solid var(--line); font-size: 0.88rem; display: grid; gap: 4px; }
+.loc { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); overflow-wrap: anywhere; }
+.md-out { border: 1px solid var(--line); border-radius: 4px; padding: 12px; display: grid; gap: 10px; font-size: 0.88rem; }
+.md-out h4 { font-size: 1rem; }
+.md-out h5 { font-family: var(--font-display); font-size: 0.92rem; margin: 0; }
+.md-out table { font-size: 0.84rem; }
+.md-out ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.all-good { padding: 18px; text-align: center; color: var(--ok); background: var(--ok-soft); border-radius: 4px; font-weight: 600; }
+
+/* CI */
+.refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.refs a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; }
+.refs a b { color: var(--ink); font-weight: 600; }
+.refs a span { color: var(--muted); font-size: 0.88rem; }
+.refs a:hover { border-color: var(--accent); }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
+
+/* ---------- Boas práticas ---------- */
+.practices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.practice {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0;
+}
+.practice h3 { font-size: 1.05rem; }
+.practice p { font-size: 0.93rem; color: var(--muted); }
+.cat {
+  justify-self: start; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong);
+}
+.cat.sec { background: var(--fail-soft); color: var(--fail); }
+
+/* ---------- Referência da API ---------- */
+.api-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.search { flex: 1 1 280px; position: relative; max-width: 480px; }
+.search input { padding-left: 34px; background: var(--surface); box-shadow: var(--shadow); }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.api-count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.api-groups { display: grid; gap: 24px; }
+.api-group { display: grid; gap: 10px; min-width: 0; }
+.api-table td:first-child { white-space: nowrap; }
+.api-table td:first-child code { color: var(--accent-strong); background: none; padding: 0; }
+.api-table .type { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.api-empty { padding: 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
+@media (max-width: 700px) {
+  .practices { grid-template-columns: minmax(0, 1fr); }
+  .bar-meta, .bar-sep { display: none; }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 32px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px 64px; }
+  .toc { position: static; }
+  .toc ol { display: flex; overflow-x: auto; border-left: 0; border-bottom: 2px solid var(--line); gap: 0; }
+  .toc a { margin-left: 0; margin-bottom: -2px; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .toc a.active { border-bottom-color: var(--accent); }
+  .sim, .two { grid-template-columns: minmax(0, 1fr); }
+  .result { position: static; }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow li:nth-child(3) { border-left: 0; }
+  .flow li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .flow li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .row3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+
+<div class="global-bar"><div class="wrap"><span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="app-name">Guia Danger JS</span><span class="bar-sep" aria-hidden="true"></span><span class="bar-meta">Revisão automatizada de pull requests</span></div></div>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="ph-title">
+        <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <div>
+          <div class="eyebrow">Guia prático · danger/danger-js</div>
+          <h1>Danger JS para <span>Salesforce</span></h1>
+        </div>
+      </div>
+      <p class="lede">Danger roda no CI a cada pull request, lê o que mudou e comenta no PR. Você escreve as regras de revisão em um <strong>dangerfile</strong> e elas passam a valer para o time inteiro. Este guia vai de uma regra de três linhas até a validação completa de <code>force-app/main/default</code> e <code>datapacks</code>.</p>
+      <div class="hero-meta">
+        <span><code>npm i -D danger</code></span>
+        <span>TypeScript ou JavaScript</span>
+        <span>GitHub, GitLab, Bitbucket</span>
+      </div>
+    </div>
+    <div class="pr-comment" aria-label="Exemplo de comentário do Danger em um PR">
+      <header><span class="avatar" aria-hidden="true"></span><b>github-actions</b><span>comentou · danger/danger-js</span></header>
+      <div class="body">
+        <div><span class="sev fail">fail</span> ID fixo <code>00G5g000004XyZQEA0</code>: use Custom Metadata ou consulta. <span class="loc">CaseRouter.cls:6</span></div>
+        <div><span class="sev warn">warn</span> <code>CaseRouter</code> mudou, mas nenhum <code>CaseRouterTest.cls</code> foi alterado.</div>
+        <div><span class="sev warn">warn</span> Namespace fixo no DataPack. Use <code>%vlocity_namespace%</code>.</div>
+        <div><span class="sev msg">message</span> 1 Flow alterado: confirme a ativação da versão no destino.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Índice">
+    <ol>
+      <li><a href="#como-funciona"><small>Base</small>Como funciona</a></li>
+      <li><a href="#nivel-1"><small>Nível 1</small>Primeiro dangerfile</a></li>
+      <li><a href="#nivel-2"><small>Nível 2</small>Regras com git</a></li>
+      <li><a href="#nivel-3"><small>Nível 3</small>Diffs e conteúdo</a></li>
+      <li><a href="#nivel-4"><small>Nível 4</small>Repositório Salesforce</a></li>
+      <li><a href="#simulador"><small>Prática</small>Simulador de PR</a></li>
+      <li><a href="#nivel-5"><small>Nível 5</small>Rodando no CI</a></li>
+      <li><a href="#boas-praticas"><small>Guia</small>Boas práticas</a></li>
+      <li><a href="#referencia-api"><small>Consulta</small>Referência da API</a></li>
+      <li><a href="#links"><small>Fim</small>Links</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona">
+      <div class="sec-head">
+        <div class="level-tag">Base</div>
+        <h2>Como o Danger funciona</h2>
+      </div>
+      <div class="prose">
+        <p>O Danger não é um linter nem um bot hospedado. É um pacote npm que o seu pipeline executa. Ele monta um objeto <code>danger</code> com os dados do PR (arquivos, diffs, título, autor) e executa o seu <code>dangerfile.ts</code>. O que as regras reportarem vira um comentário único no PR, atualizado a cada push.</p>
+      </div>
+      <div class="flow">
+        <ol>
+          <li><span class="n">1</span><b>PR aberto ou atualizado</b><span>O evento <code>pull_request</code> dispara o pipeline.</span></li>
+          <li><span class="n">2</span><b><code>npx danger ci</code></b><span>Detecta o provedor de CI e busca metadados do PR pela API.</span></li>
+          <li><span class="n">3</span><b>Avalia o dangerfile</b><span>Suas regras leem <code>danger.git</code> e <code>danger.github</code>.</span></li>
+          <li><span class="n">4</span><b>Comenta e marca o check</b><span>Com algum <code>fail()</code>, o status do PR fica vermelho.</span></li>
+        </ol>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Função</th><th>Efeito no PR</th><th>Use para</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sev fail">fail(msg, arquivo?, linha?)</span></td><td>Entra na tabela de falhas e reprova o status check.</td><td>O que não pode ir para produção: ID fixo, JSON inválido.</td></tr>
+            <tr><td><span class="sev warn">warn(msg, arquivo?, linha?)</span></td><td>Aviso visível. O check continua verde.</td><td>Boas práticas que pedem atenção: classe sem teste, profile alterado.</td></tr>
+            <tr><td><span class="sev msg">message(msg, arquivo?, linha?)</span></td><td>Nota informativa.</td><td>Lembretes: ativar Flow, ordem de deploy.</td></tr>
+            <tr><td><span class="sev md">markdown(md)</span></td><td>Bloco livre de markdown no fim do comentário.</td><td>Resumos e checklists.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><b>Arquivo e linha.</b> Quando você passa <code>arquivo</code> e <code>linha</code>, o Danger publica a mensagem como comentário inline no diff, na linha exata. Sem eles, a mensagem vai para a tabela do comentário principal.</p>
+    </section>
+
+    <!-- NÍVEL 1 -->
+    <section id="nivel-1">
+      <div class="sec-head">
+        <div class="level-tag"><span class="bars"><i class="on"></i><i></i><i></i><i></i><i></i></span>Nível 1</div>
+        <h2>Primeiro dangerfile</h2>
+      </div>
+      <div class="prose">
+        <p>Instale o pacote como dependência de desenvolvimento e crie um <code>dangerfile.ts</code> na raiz do repositório. O Danger transpila TypeScript sozinho, sem configuração extra.</p>
+      </div>
+      <div class="two">
+        <div class="code" data-src="n1-install" data-lang="bash" data-name="terminal"></div>
+        <div class="code" data-src="n1" data-lang="typescript" data-name="dangerfile.ts"></div>
+      </div>
+      <div class="prose">
+        <p>Para testar contra um PR real sem configurar o CI, gere um token pessoal do GitHub e rode <code>danger pr</code>. Ele executa o dangerfile e imprime o resultado no terminal, sem comentar no PR.</p>
+      </div>
+      <div class="code" data-src="n1-local" data-lang="bash" data-name="terminal"></div>
+    </section>
+
+    <!-- NÍVEL 2 -->
+    <section id="nivel-2">
+      <div class="sec-head">
+        <div class="level-tag"><span class="bars"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>Nível 2</div>
+        <h2>Regras baseadas nos arquivos alterados</h2>
+      </div>
+      <div class="prose">
+        <p><code>danger.git</code> traz as listas <code>created_files</code>, <code>modified_files</code> e <code>deleted_files</code>. O helper <code>fileMatch</code> aceita globs e devolve booleanos prontos para usar em <code>if</code>, além de <code>getKeyedPaths()</code> com os caminhos.</p>
+      </div>
+      <div class="code" data-src="n2" data-lang="typescript" data-name="dangerfile.ts"></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Propriedade de <code>fileMatch(...)</code></th><th>Verdadeiro quando</th></tr></thead>
+          <tbody>
+            <tr><td><code>.created</code></td><td>Algum arquivo do glob foi criado.</td></tr>
+            <tr><td><code>.modified</code></td><td>Algum arquivo do glob foi modificado.</td></tr>
+            <tr><td><code>.deleted</code></td><td>Algum arquivo do glob foi removido.</td></tr>
+            <tr><td><code>.edited</code></td><td>Criado ou modificado.</td></tr>
+            <tr><td><code>.getKeyedPaths()</code></td><td>Retorna <code>{ created, modified, deleted, edited }</code> com as listas de caminhos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NÍVEL 3 -->
+    <section id="nivel-3">
+      <div class="sec-head">
+        <div class="level-tag"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>Nível 3</div>
+        <h2>Lendo diffs e conteúdo dos arquivos</h2>
+      </div>
+      <div class="prose">
+        <p>Olhar só nomes de arquivos não basta quando a regra é sobre o código. As funções de diff são assíncronas, então envolva o trabalho em <code>schedule()</code>: o Danger espera todas as promessas terminarem antes de publicar o comentário.</p>
+        <ul>
+          <li><code>diffForFile(f)</code> devolve <code>{ before, after, diff, added, removed }</code> em texto.</li>
+          <li><code>structuredDiffForFile(f)</code> devolve os <em>chunks</em> com número de linha, o que permite comentário inline.</li>
+          <li>Como o CI faz checkout da branch do PR, <code>fs.readFileSync</code> lê o estado final de qualquer arquivo.</li>
+        </ul>
+      </div>
+      <div class="code" data-src="n3" data-lang="typescript" data-name="dangerfile.ts"></div>
+    </section>
+
+    <!-- NÍVEL 4 -->
+    <section id="nivel-4">
+      <div class="sec-head">
+        <div class="level-tag"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>Nível 4</div>
+        <h2>Validando um repositório Salesforce</h2>
+      </div>
+      <div class="two">
+        <div class="prose">
+          <p>O exemplo final assume um projeto SFDX com metadados em <code>force-app/main/default</code> e DataPacks do OmniStudio (Vlocity Build Tool) em <code>datapacks</code>. Cada DataPack vive em <code>datapacks/&lt;Tipo&gt;/&lt;Nome&gt;/</code> e precisa de um arquivo principal <code>&lt;Nome&gt;_DataPack.json</code>.</p>
+          <p>As regras pegam problemas que costumam passar na revisão manual e só aparecem no deploy: IDs de registro copiados de uma sandbox, namespace fixo em DataPack, exclusão de metadado sem <code>destructiveChanges.xml</code>.</p>
+        </div>
+<pre class="tree"><b>.</b>
+├── <em>dangerfile.ts</em>
+├── manifest/
+│   └── destructiveChanges.xml
+├── <b>force-app/main/default/</b>
+│   ├── classes/       <span>*.cls + *.cls-meta.xml</span>
+│   ├── flows/         <span>*.flow-meta.xml</span>
+│   ├── lwc/&lt;nome&gt;/    <span>js, html, __tests__/</span>
+│   ├── objects/&lt;Obj&gt;/fields/
+│   └── profiles/
+└── <b>datapacks/</b>
+    ├── IntegrationProcedure/
+    │   └── crm_GetAccount/
+    │       ├── crm_GetAccount_DataPack.json
+    │       └── crm_GetAccount_Element_*.json
+    ├── OmniScript/
+    └── DataRaptor/</pre>
+      </div>
+
+      <h3>Catálogo de regras</h3>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Regra</th><th>Escopo</th><th>Nível</th></tr></thead>
+          <tbody>
+            <tr><td>Descrição do PR com menos de 30 caracteres</td><td>PR</td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>Título sem ID da história (<code>CRM-1234</code>)</td><td>PR</td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Mais de 800 linhas alteradas</td><td>PR</td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Classe Apex nova sem <code>.cls-meta.xml</code></td><td><code>classes/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>Classe alterada sem o teste correspondente no PR</td><td><code>classes/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>ID de registro fixo em string Apex</td><td><code>classes/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td><code>@IsTest(SeeAllData=true)</code></td><td><code>classes/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td><code>System.debug</code> e <code>without sharing</code> em linhas novas</td><td><code>classes/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td><code>apiVersion</code> abaixo de 60.0</td><td><code>*-meta.xml</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Profile alterado</td><td><code>profiles/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Campo novo sem <code>&lt;description&gt;</code></td><td><code>objects/*/fields/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Componente LWC novo sem <code>__tests__/</code></td><td><code>lwc/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Flow alterado</td><td><code>flows/</code></td><td><span class="sev msg">message</span></td></tr>
+            <tr><td>Arquivo removido sem <code>destructiveChanges.xml</code></td><td><code>force-app</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>JSON inválido</td><td><code>datapacks/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>Pasta de DataPack sem <code>&lt;Nome&gt;_DataPack.json</code></td><td><code>datapacks/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>ID de registro fixo em valor JSON</td><td><code>datapacks/</code></td><td><span class="sev fail">fail</span></td></tr>
+            <tr><td>Namespace fixo (<code>vlocity_cmt__</code>) em vez de <code>%vlocity_namespace%</code></td><td><code>datapacks/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>URL de org específica (<code>*.my.salesforce.com</code>)</td><td><code>datapacks/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>OmniScript ou Integration Procedure inativo</td><td><code>datapacks/</code></td><td><span class="sev warn">warn</span></td></tr>
+            <tr><td>Resumo por área e ordem de deploy</td><td>Ambos</td><td><span class="sev md">markdown</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>O dangerfile, parte por parte</h3>
+      <div class="tabs" role="tablist" aria-label="Partes do dangerfile">
+        <button class="tab" role="tab" id="tab-cfg" aria-selected="true" aria-controls="panel">Configuração</button>
+        <button class="tab" role="tab" id="tab-pr" aria-selected="false" aria-controls="panel">Higiene do PR</button>
+        <button class="tab" role="tab" id="tab-apex" aria-selected="false" aria-controls="panel">Apex</button>
+        <button class="tab" role="tab" id="tab-meta" aria-selected="false" aria-controls="panel">Metadados</button>
+        <button class="tab" role="tab" id="tab-dp" aria-selected="false" aria-controls="panel">DataPacks</button>
+        <button class="tab" role="tab" id="tab-sum" aria-selected="false" aria-controls="panel">Resumo</button>
+      </div>
+      <div class="panel" id="panel" role="tabpanel">
+        <p class="prose" id="panel-text"></p>
+        <div class="code" id="panel-code" data-lang="typescript" data-name="dangerfile.ts"></div>
+      </div>
+      <details class="full">
+        <summary>Ver o dangerfile.ts completo</summary>
+        <div class="code" id="full-code" data-lang="typescript" data-name="dangerfile.ts"></div>
+      </details>
+      <p class="note"><b>Ajuste às convenções do time.</b> Se o pipeline gera exclusões com <code>sfdx-git-delta</code>, troque o <code>fail</code> de arquivos removidos por um <code>message</code>. A detecção de ID é uma heurística (15 ou 18 caracteres, prefixos <code>0xx</code> e <code>axx</code>, ao menos um dígito) e pode precisar de uma lista de exceções.</p>
+    </section>
+
+    <!-- SIMULADOR -->
+    <section id="simulador">
+      <div class="sec-head">
+        <div class="level-tag">Prática</div>
+        <h2>Simulador de PR</h2>
+      </div>
+      <div class="prose">
+        <p>As regras do nível 4 rodam aqui no navegador sobre um PR de exemplo. Escolha um cenário, marque ou desmarque arquivos e edite o conteúdo para ver o comentário do Danger mudar. No simulador, todas as linhas de um arquivo contam como adicionadas.</p>
+      </div>
+      <div class="sim">
+        <div class="card">
+          <div class="card-h"><span>Pull request de exemplo</span></div>
+          <div class="card-b">
+            <div class="scenarios" role="group" aria-label="Cenários" id="scenarios"></div>
+            <p class="hint" id="scenario-hint"></p>
+            <label class="f" for="pr-title">Título<input type="text" id="pr-title" autocomplete="off"></label>
+            <label class="f" for="pr-body">Descrição<textarea id="pr-body" rows="3"></textarea></label>
+            <div class="row3">
+              <label class="f" for="pr-add">Linhas adicionadas<input type="number" id="pr-add" min="0"></label>
+              <label class="f" for="pr-del">Linhas removidas<input type="number" id="pr-del" min="0"></label>
+            </div>
+            <div class="f" style="display:grid;gap:4px;font-size:0.82rem;color:var(--muted)">Arquivos do PR (marque para incluir, clique no nome para editar)
+              <ul class="files" id="files"></ul>
+            </div>
+            <label class="f" for="editor"><span id="editor-label">Conteúdo</span><textarea id="editor" spellcheck="false" rows="12"></textarea></label>
+          </div>
+        </div>
+        <div class="card result" aria-live="polite">
+          <div class="card-h"><span>Comentário do Danger</span><span class="status" id="status"></span></div>
+          <div class="card-b" id="output"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NÍVEL 5 -->
+    <section id="nivel-5">
+      <div class="sec-head">
+        <div class="level-tag"><span class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>Nível 5</div>
+        <h2>Rodando no CI</h2>
+      </div>
+      <div class="prose">
+        <p>No GitHub Actions, o <code>GITHUB_TOKEN</code> do próprio workflow basta para comentar. Inclua o tipo <code>edited</code> no gatilho para que a regra de descrição seja reavaliada quando alguém editar o PR. Depois, em <em>Branch protection</em>, marque o check do Danger como obrigatório: é isso que transforma um <code>fail()</code> em bloqueio de merge.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Provedor de CI">
+        <button class="tab" role="tab" id="ci-gh" aria-selected="true" aria-controls="ci-panel">GitHub Actions</button>
+        <button class="tab" role="tab" id="ci-gl" aria-selected="false" aria-controls="ci-panel">GitLab CI</button>
+      </div>
+      <div class="panel" id="ci-panel" role="tabpanel">
+        <p class="prose" id="ci-text"></p>
+        <div class="code" id="ci-code" data-lang="yaml"></div>
+      </div>
+      <div class="prose">
+        <p>O passo seguinte natural é combinar o Danger com as ferramentas que você já roda: publicar no PR o resultado do PMD/Code Analyzer, dos testes Jest de LWC ou de um <code>sf project deploy validate</code>, lendo os relatórios que esses passos geram.</p>
+      </div>
+    </section>
+
+    <!-- BOAS PRÁTICAS -->
+    <section id="boas-praticas">
+      <div class="sec-head">
+        <div class="level-tag">Guia</div>
+        <h2>Boas práticas</h2>
+      </div>
+      <div class="prose"><p>O que faz o time confiar nos comentários do Danger em vez de aprender a ignorá-los.</p></div>
+      <div class="practices">
+        <article class="practice"><span class="cat">Adoção</span><h3>Comece com warn e promova para fail</h3><p>Ative cada regra nova como <code>warn</code> por uma ou duas sprints. Quando os avisos zerarem, troque por <code>fail</code>. Uma regra que bloqueia merges no primeiro dia vira pedido para desligar o Danger.</p></article>
+        <article class="practice"><span class="cat">Precisão</span><h3>Avalie só o que o PR adicionou</h3><p>Use <code>structuredDiffForFile</code> e filtre <code>type === "add"</code>. Um <code>System.debug</code> antigo não deve reprovar um PR que só mexeu na linha ao lado.</p></article>
+        <article class="practice"><span class="cat">Clareza</span><h3>Diga o que fazer, não só o que está errado</h3><p>"ID fixo <code>00G…</code>: use Custom Metadata" resolve o problema. "Código inválido" gera uma pergunta no Slack. Em regras de padrão interno, inclua o link da página da wiki.</p></article>
+        <article class="practice"><span class="cat">Clareza</span><h3>Aponte arquivo e linha</h3><p><code>warn(msg, arquivo, linha)</code> vira comentário inline no diff, onde o autor já está olhando. Deixe a tabela principal para regras sobre o PR inteiro, como descrição e tamanho.</p></article>
+        <article class="practice"><span class="cat">Manutenção</span><h3>Separe as regras em funções testáveis</h3><p>Quando o dangerfile passar de 200 linhas, mova cada área para um módulo que recebe <code>danger</code> e as funções de relatório. Assim dá para testar com Jest usando um <code>danger</code> falso.</p><div class="code" data-src="bp-modules" data-lang="typescript" data-name="danger/apex.ts + dangerfile.ts"></div></article>
+        <article class="practice"><span class="cat">Manutenção</span><h3>Meça o ruído antes de ativar</h3><p>Rode <code>npx danger pr &lt;url&gt;</code> em 10 ou 20 PRs já mergeados. Se uma regra dispara em quase todos, ela está calibrada errada ou o time não concorda com ela. Ajuste antes de publicar.</p></article>
+        <article class="practice"><span class="cat">Manutenção</span><h3>Deixe análise de código para o linter</h3><p>Salesforce Code Analyzer (PMD), ESLint e Prettier já entendem Apex e JavaScript. Use o Danger para ler os relatórios deles e publicar no PR, em vez de reimplementar regras com regex.</p></article>
+        <article class="practice"><span class="cat">Precisão</span><h3>Todo trabalho assíncrono vai em schedule()</h3><p>Uma promessa fora de <code>schedule()</code> pode terminar depois que o comentário foi publicado. A regra deixa de rodar sem erro nenhum, e ninguém percebe.</p></article>
+        <article class="practice"><span class="cat sec">Segurança</span><h3>Não execute código de fork com segredos</h3><p>O gatilho <code>pull_request_target</code> roda com segredos e permissão de escrita. Fazer checkout do código do PR nele permite que um fork altere o dangerfile e use o seu token. Prefira <code>pull_request</code> com permissões mínimas; em forks o token é só leitura e o Danger não comenta.</p></article>
+        <article class="practice"><span class="cat">Adoção</span><h3>Ofereça uma saída explícita</h3><p>Hotfixes às vezes precisam furar uma regra. Uma label rebaixa a falha para aviso e deixa a exceção registrada no PR, em vez de alguém desligar o check.</p><div class="code" data-src="bp-labels" data-lang="typescript" data-name="dangerfile.ts"></div></article>
+      </div>
+    </section>
+
+<script type="text/plain" id="src-bp-modules">
+// danger/apex.ts
+import type { DangerDSLType } from "danger";
+
+type Report = (msg: string, file?: string, line?: number) => void;
+
+export function apexRules(d: DangerDSLType, warn: Report) {
+  const classes = d.git.modified_files.filter((f) => f.endsWith(".cls"));
+  // ... regras de Apex
+}
+
+// dangerfile.ts
+import { danger, warn } from "danger";
+import { apexRules } from "./danger/apex";
+
+apexRules(danger, warn);
+</script>
+
+<script type="text/plain" id="src-bp-labels">
+const labels = danger.github.issue.labels.map((l) => l.name);
+const report = labels.includes("hotfix") ? warn : fail;
+
+report("`CaseRouter` mudou sem teste correspondente.");
+</script>
+
+    <!-- REFERÊNCIA DA API -->
+    <section id="referencia-api">
+      <div class="sec-head">
+        <div class="level-tag">Consulta</div>
+        <h2>Referência da API</h2>
+      </div>
+      <div class="prose"><p>As partes da DSL usadas neste guia e as mais úteis em projetos Salesforce. A lista completa está na <a href="https://danger.systems/js/reference.html" target="_blank" rel="noopener">referência oficial</a>.</p></div>
+      <div class="api-tools">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="api-q" placeholder="Filtrar: diff, label, token, fileContents…" aria-label="Filtrar a referência da API" autocomplete="off">
+        </div>
+        <span class="api-count" id="api-count"></span>
+      </div>
+      <div class="api-groups">
+        <div class="api-group" data-name="relatório report fail warn message markdown schedule">
+          <h3>Funções de relatório</h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Assinatura</th><th>Retorno</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>fail(msg, file?, line?)</code></td><td class="type">void</td><td>Falha. Reprova o status check do PR.</td></tr>
+            <tr><td><code>warn(msg, file?, line?)</code></td><td class="type">void</td><td>Aviso. O check continua verde.</td></tr>
+            <tr><td><code>message(msg, file?, line?)</code></td><td class="type">void</td><td>Mensagem informativa.</td></tr>
+            <tr><td><code>markdown(md, file?, line?)</code></td><td class="type">void</td><td>Bloco de markdown livre no fim do comentário.</td></tr>
+            <tr><td><code>schedule(fn | promise)</code></td><td class="type">void</td><td>Registra trabalho assíncrono. O Danger espera tudo terminar antes de publicar.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="api-group" data-name="danger.git git arquivos diff">
+          <h3><code>danger.git</code></h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Membro</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>created_files</code></td><td class="type">string[]</td><td>Caminhos de arquivos criados no PR.</td></tr>
+            <tr><td><code>modified_files</code></td><td class="type">string[]</td><td>Caminhos de arquivos modificados.</td></tr>
+            <tr><td><code>deleted_files</code></td><td class="type">string[]</td><td>Caminhos de arquivos removidos.</td></tr>
+            <tr><td><code>commits</code></td><td class="type">GitCommit[]</td><td>Commits do PR, com <code>sha</code>, <code>message</code>, <code>author</code> e <code>committer</code>.</td></tr>
+            <tr><td><code>fileMatch(...globs)</code></td><td class="type">MatchResult</td><td>Booleanos <code>created</code>, <code>modified</code>, <code>deleted</code>, <code>edited</code> e <code>getKeyedPaths()</code> para os arquivos que casam com os globs.</td></tr>
+            <tr><td><code>diffForFile(file)</code></td><td class="type">Promise&lt;TextDiff | null&gt;</td><td>Diff em texto: <code>before</code>, <code>after</code>, <code>diff</code>, <code>added</code>, <code>removed</code>.</td></tr>
+            <tr><td><code>structuredDiffForFile(file)</code></td><td class="type">Promise&lt;StructuredDiff | null&gt;</td><td>Diff em <code>chunks</code>; cada <code>change</code> tem <code>type</code>, <code>content</code> e <code>ln</code>. Base dos comentários inline.</td></tr>
+            <tr><td><code>JSONDiffForFile(file)</code></td><td class="type">Promise&lt;JSONDiff&gt;</td><td>Diferença por chave em arquivos JSON, útil para <code>sfdx-project.json</code> e <code>package.json</code>.</td></tr>
+            <tr><td><code>JSONPatchForFile(file)</code></td><td class="type">Promise&lt;JSONPatch | null&gt;</td><td>Operações JSON Patch (RFC 6902) entre as duas versões do arquivo.</td></tr>
+            <tr><td><code>linesOfCode()</code></td><td class="type">Promise&lt;number | null&gt;</td><td>Total de linhas adicionadas e removidas.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="api-group" data-name="danger.github github pr label">
+          <h3><code>danger.github</code></h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Membro</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>pr</code></td><td class="type">GitHubPRDSL</td><td><code>title</code>, <code>body</code>, <code>user.login</code>, <code>number</code>, <code>draft</code>, <code>additions</code>, <code>deletions</code>, <code>changed_files</code>, <code>base.ref</code>, <code>head.ref</code>.</td></tr>
+            <tr><td><code>issue.labels</code></td><td class="type">GitHubIssueLabel[]</td><td>Labels do PR, cada uma com <code>name</code> e <code>color</code>.</td></tr>
+            <tr><td><code>commits</code></td><td class="type">GitHubCommit[]</td><td>Commits com os dados da API do GitHub.</td></tr>
+            <tr><td><code>reviews</code></td><td class="type">GitHubReview[]</td><td>Revisões já enviadas e seus estados.</td></tr>
+            <tr><td><code>requested_reviewers</code></td><td class="type">{ users, teams }</td><td>Revisores solicitados.</td></tr>
+            <tr><td><code>thisPR</code></td><td class="type">{ owner, repo, pull_number }</td><td>Identificação do PR, pronta para chamadas à API.</td></tr>
+            <tr><td><code>api</code></td><td class="type">Octokit</td><td>Cliente autenticado da API do GitHub, para qualquer chamada não coberta pela DSL.</td></tr>
+            <tr><td><code>utils.fileContents(path, repo?, ref?)</code></td><td class="type">Promise&lt;string&gt;</td><td>Conteúdo de um arquivo pela API, na branch do PR por padrão.</td></tr>
+            <tr><td><code>utils.fileLinks(paths)</code></td><td class="type">string</td><td>Links em markdown para os arquivos na branch do PR.</td></tr>
+            <tr><td><code>utils.createOrAddLabel(label, repo?)</code></td><td class="type">Promise&lt;void&gt;</td><td>Cria a label se não existir e aplica ao PR. Ex.: <code>{ name: "datapacks", color: "0176d3", description: "…" }</code>.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="api-group" data-name="danger.gitlab gitlab mr merge request">
+          <h3><code>danger.gitlab</code></h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Membro</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>mr</code></td><td class="type">GitLabMR</td><td><code>title</code>, <code>description</code>, <code>author.username</code>, <code>labels</code>, <code>source_branch</code>, <code>target_branch</code>.</td></tr>
+            <tr><td><code>utils.fileContents(path, slug?, ref?)</code></td><td class="type">Promise&lt;string&gt;</td><td>Conteúdo de um arquivo pela API do GitLab.</td></tr>
+            <tr><td><code>api</code></td><td class="type">Gitbeaker</td><td>Cliente autenticado da API do GitLab.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="api-group" data-name="cli comandos terminal flags">
+          <h3>CLI</h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Comando</th><th>Onde</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>danger ci</code></td><td class="type">CI</td><td>Detecta o provedor, avalia o dangerfile e publica o comentário.</td></tr>
+            <tr><td><code>danger pr &lt;url&gt;</code></td><td class="type">local</td><td>Avalia contra um PR existente e imprime no terminal, sem comentar.</td></tr>
+            <tr><td><code>danger local --base main</code></td><td class="type">local</td><td>Usa só o git local. Não há <code>danger.github</code>, então regras de PR não rodam.</td></tr>
+            <tr><td><code>danger init</code></td><td class="type">local</td><td>Assistente que cria o dangerfile e explica a configuração do token.</td></tr>
+            <tr><td><code>--dangerfile &lt;path&gt;</code></td><td class="type">flag</td><td>Usa outro arquivo no lugar de <code>dangerfile.ts</code>.</td></tr>
+            <tr><td><code>--id &lt;nome&gt;</code></td><td class="type">flag</td><td>Mantém um comentário separado por execução, para rodar dois dangerfiles no mesmo PR.</td></tr>
+            <tr><td><code>--failOnErrors</code></td><td class="type">flag</td><td>Encerra com código diferente de zero quando há <code>fail</code>, reprovando o job do CI.</td></tr>
+            <tr><td><code>--use-github-checks</code></td><td class="type">flag</td><td>Publica o resultado como GitHub Check em vez de status.</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="api-group" data-name="variáveis ambiente env token">
+          <h3>Variáveis de ambiente</h3>
+          <div class="table-scroll"><table class="api-table"><thead><tr><th>Variável</th><th>Provedor</th><th>Descrição</th></tr></thead><tbody>
+            <tr><td><code>GITHUB_TOKEN</code></td><td class="type">GitHub Actions</td><td>Token do próprio workflow. Basta para comentar com <code>pull-requests: write</code>.</td></tr>
+            <tr><td><code>DANGER_GITHUB_API_TOKEN</code></td><td class="type">GitHub</td><td>Token pessoal ou de bot, para <code>danger pr</code> e CIs fora do Actions.</td></tr>
+            <tr><td><code>DANGER_GITHUB_API_BASE_URL</code></td><td class="type">GitHub Enterprise</td><td>URL da API do servidor, ex.: <code>https://github.empresa.com/api/v3</code>.</td></tr>
+            <tr><td><code>DANGER_GITLAB_API_TOKEN</code></td><td class="type">GitLab</td><td>Token com escopo <code>api</code>.</td></tr>
+            <tr><td><code>DANGER_GITLAB_HOST</code></td><td class="type">GitLab self-hosted</td><td>Endereço da instância, ex.: <code>https://gitlab.empresa.com</code>.</td></tr>
+          </tbody></table></div>
+        </div>
+        <p class="api-empty" id="api-empty" hidden>Nada encontrado. Tente outro termo, como <code>diff</code> ou <code>token</code>.</p>
+      </div>
+    </section>
+
+    <section id="links">
+      <div class="sec-head">
+        <div class="level-tag">Links</div>
+        <h2>Para continuar</h2>
+      </div>
+      <div class="refs">
+        <a href="https://github.com/danger/danger-js" target="_blank" rel="noopener"><b>danger/danger-js</b><span>Código-fonte e issues</span></a>
+        <a href="https://danger.systems/js/" target="_blank" rel="noopener"><b>danger.systems/js</b><span>Guias e referência da DSL</span></a>
+        <a href="https://danger.systems/js/reference.html" target="_blank" rel="noopener"><b>Referência da API</b><span><code>danger.git</code>, <code>danger.github</code>, <code>schedule</code></span></a>
+        <a href="https://github.com/vlocityinc/vlocity_build" target="_blank" rel="noopener"><b>Vlocity Build Tool</b><span>Formato e deploy de DataPacks</span></a>
+      </div>
+    </section>
+  </main>
+</div>
+<footer><div class="wrap">Exemplos escritos para Danger JS 12 e Salesforce CLI (<code>sf</code>). Ajuste caminhos, prefixos de ticket e versão mínima de API ao seu projeto.</div></footer>
+
+<!-- ============ Fontes de código ============ -->
+<script type="text/plain" id="src-n1-install">
+# na raiz do projeto SFDX
+npm install --save-dev danger
+touch dangerfile.ts
+</script>
+
+<script type="text/plain" id="src-n1">
+import { danger, warn, message } from "danger";
+
+const pr = danger.github.pr;
+
+message(`Olá @${pr.user.login}, obrigado pelo PR!`);
+
+if (!pr.body || pr.body.length < 10) {
+  warn("Este PR não tem descrição. Conte o que muda e por quê.");
+}
+</script>
+
+<script type="text/plain" id="src-n1-local">
+export DANGER_GITHUB_API_TOKEN=ghp_seu_token
+npx danger pr https://github.com/sua-org/crm/pull/42
+</script>
+
+<script type="text/plain" id="src-n2">
+import { danger, warn, fail, message } from "danger";
+
+const { additions, deletions } = danger.github.pr;
+
+// 1. PRs grandes são difíceis de revisar
+if (additions + deletions > 500) {
+  warn(`PR com ${additions + deletions} linhas. Considere dividir.`);
+}
+
+// 2. package.json mudou sem o lockfile
+const pkg = danger.git.fileMatch("package.json");
+const lock = danger.git.fileMatch("package-lock.json");
+if (pkg.modified && !lock.modified) {
+  warn("`package.json` mudou, mas `package-lock.json` não.");
+}
+
+// 3. Contagem de classes Apex tocadas
+const apex = danger.git.fileMatch("force-app/**/classes/*.cls");
+if (apex.edited) {
+  const { edited } = apex.getKeyedPaths();
+  message(`Este PR altera ${edited.length} classe(s) Apex.`);
+}
+
+// 4. Ninguém edita a pasta gerada pelo retrieve à mão
+if (danger.git.fileMatch(".sfdx/**", ".sf/**").edited) {
+  fail("Arquivos de `.sf`/`.sfdx` não devem ser versionados.");
+}
+</script>
+
+<script type="text/plain" id="src-n3">
+import { danger, warn, fail, markdown, schedule } from "danger";
+import * as fs from "fs";
+
+// diffForFile: texto das linhas adicionadas
+schedule(async () => {
+  const specs = danger.git
+    .fileMatch("force-app/**/lwc/**/__tests__/*.test.js")
+    .getKeyedPaths().edited;
+
+  for (const file of specs) {
+    const diff = await danger.git.diffForFile(file);
+    if (diff && /\b(it|describe|test)\.only\(/.test(diff.added)) {
+      fail("`.only` esquecido: os outros testes não vão rodar.", file);
+    }
+  }
+});
+
+// structuredDiffForFile: número da linha para comentário inline
+schedule(async () => {
+  const js = danger.git
+    .fileMatch("force-app/**/lwc/**/*.js")
+    .getKeyedPaths().edited;
+
+  for (const file of js) {
+    const diff = await danger.git.structuredDiffForFile(file);
+    if (!diff) continue;
+    for (const change of diff.chunks.flatMap((c) => c.changes) as any[]) {
+      if (change.type === "add" && change.content.includes("console.log")) {
+        warn("Remova o `console.log`.", file, change.ln);
+      }
+    }
+  }
+});
+
+// Conteúdo completo do arquivo na branch do PR
+const sfdx = JSON.parse(fs.readFileSync("sfdx-project.json", "utf8"));
+if (parseFloat(sfdx.sourceApiVersion) < 60) {
+  warn(`sourceApiVersion ${sfdx.sourceApiVersion} está desatualizada.`);
+}
+
+// markdown(): tabela livre no fim do comentário
+const rows = danger.git.created_files.map((f) => `| \`${f}\` | novo |`);
+if (rows.length) {
+  markdown(["| Arquivo | Status |", "|---|---|", ...rows].join("\n"));
+}
+</script>
+
+<script type="text/plain" id="src-cfg">
+// dangerfile.ts — validação de repositório Salesforce (SFDX + OmniStudio)
+import { danger, fail, warn, message, markdown, schedule } from "danger";
+import * as fs from "fs";
+import * as path from "path";
+
+const SRC = "force-app/main/default";
+const DATAPACKS = "datapacks";
+const MIN_API_VERSION = 60.0;
+const MAX_PR_LINES = 800;
+
+const { created_files, modified_files, deleted_files } = danger.git;
+const touched = [...created_files, ...modified_files];
+
+const inSrc = (f: string) => f.startsWith(`${SRC}/`);
+const inDatapacks = (f: string) => f.startsWith(`${DATAPACKS}/`);
+const exists = (f: string) => fs.existsSync(f);
+const read = (f: string) => (exists(f) ? fs.readFileSync(f, "utf8") : "");
+
+// ID de registro: 15 ou 18 caracteres, prefixo 0xx/axx, ao menos um dígito
+function looksLikeId(s: string): boolean {
+  return /^(?:0[0-9A-Za-z]{2}|a[0-9A-Za-z]{2})[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?$/.test(s)
+    && /\d/.test(s);
+}
+
+// Linhas adicionadas no PR, com número de linha
+async function addedLines(file: string) {
+  const diff = await danger.git.structuredDiffForFile(file);
+  if (!diff) return [];
+  return (diff.chunks.flatMap((c) => c.changes) as any[])
+    .filter((c) => c.type === "add")
+    .map((c) => ({ ln: c.ln as number, text: (c.content as string).slice(1) }));
+}
+</script>
+
+<script type="text/plain" id="src-pr">
+// ── 1. Higiene do PR ─────────────────────────────────────
+const pr = danger.github.pr;
+
+if ((pr.body ?? "").trim().length < 30) {
+  fail("Descreva o PR: o que muda, por quê e como testar.");
+}
+
+if (!/^[A-Z][A-Z0-9]+-\d+\b/.test(pr.title)) {
+  warn("Inclua o ID da história no título, ex.: `CRM-1234 Ajusta roteamento de casos`.");
+}
+
+const size = pr.additions + pr.deletions;
+if (size > MAX_PR_LINES) {
+  warn(`PR com ${size} linhas alteradas. Considere dividir.`);
+}
+</script>
+
+<script type="text/plain" id="src-apex">
+// ── 2. Apex ──────────────────────────────────────────────
+const isApex = (f: string) => inSrc(f) && f.endsWith(".cls");
+const isTestClass = (f: string) => /_?Tests?\.cls$/.test(f);
+
+// Toda classe nova precisa do par -meta.xml
+for (const cls of created_files.filter(isApex)) {
+  if (!exists(`${cls}-meta.xml`)) {
+    fail(`Classe nova sem \`${path.basename(cls)}-meta.xml\`.`, cls, 1);
+  }
+}
+
+// Classe de produção alterada => o teste dela também deveria mudar
+for (const cls of touched.filter(isApex).filter((f) => !isTestClass(f))) {
+  const name = path.basename(cls, ".cls");
+  const testRe = new RegExp(`/${name}_?Tests?\\.cls$`);
+  if (!touched.some((f) => testRe.test(f))) {
+    warn(`\`${name}\` mudou, mas nenhum \`${name}Test.cls\` foi alterado.`, cls, 1);
+  }
+}
+
+// Verificações linha a linha, só no que foi adicionado
+schedule(async () => {
+  for (const cls of touched.filter(isApex)) {
+    for (const { ln, text } of await addedLines(cls)) {
+      if (/System\.debug\s*\(/i.test(text)) {
+        warn("Remova `System.debug` antes do merge.", cls, ln);
+      }
+      if (/without\s+sharing/i.test(text)) {
+        warn("`without sharing` ignora as regras de compartilhamento. Justifique no PR.", cls, ln);
+      }
+      if (/SeeAllData\s*=\s*true/i.test(text)) {
+        fail("Testes não devem usar `SeeAllData=true`.", cls, ln);
+      }
+      for (const [, literal] of text.matchAll(/'([0-9A-Za-z]{15}|[0-9A-Za-z]{18})'/g)) {
+        if (looksLikeId(literal)) {
+          fail(`ID fixo \`${literal}\`: use Custom Metadata ou consulta.`, cls, ln);
+        }
+      }
+    }
+  }
+});
+</script>
+
+<script type="text/plain" id="src-meta">
+// ── 3. Metadados em force-app/main/default ────────────────
+for (const meta of touched.filter((f) => inSrc(f) && f.endsWith("-meta.xml"))) {
+  const api = read(meta).match(/<apiVersion>([\d.]+)<\/apiVersion>/);
+  if (api && parseFloat(api[1]) < MIN_API_VERSION) {
+    warn(`apiVersion ${api[1]} abaixo do mínimo (${MIN_API_VERSION.toFixed(1)}).`, meta, 1);
+  }
+}
+
+const profiles = touched.filter((f) => f.startsWith(`${SRC}/profiles/`));
+if (profiles.length) {
+  warn(`${profiles.length} profile(s) alterado(s). Prefira Permission Sets.`);
+}
+
+for (const field of created_files.filter((f) => /\/objects\/[^/]+\/fields\/[^/]+\.field-meta\.xml$/.test(f))) {
+  if (!/<description>[\s\S]+?<\/description>/.test(read(field))) {
+    warn("Campo novo sem `<description>`.", field, 1);
+  }
+}
+
+// Componente LWC novo = arquivo lwc/<nome>/<nome>.js criado
+for (const js of created_files.filter((f) => inSrc(f) && /\/lwc\/([^/]+)\/\1\.js$/.test(f))) {
+  const dir = path.dirname(js);
+  if (!exists(`${dir}/__tests__`)) {
+    warn(`Componente LWC \`${path.basename(dir)}\` sem testes Jest em \`__tests__/\`.`, js, 1);
+  }
+}
+
+const flows = touched.filter((f) => f.endsWith(".flow-meta.xml"));
+if (flows.length) {
+  message(`${flows.length} Flow(s) alterado(s): confirme a ativação da versão no destino.`);
+}
+
+const removed = deleted_files.filter(inSrc);
+if (removed.length && !touched.includes("manifest/destructiveChanges.xml")) {
+  fail(`${removed.length} arquivo(s) removido(s) sem \`manifest/destructiveChanges.xml\`. A exclusão não chega à org.`);
+}
+</script>
+
+<script type="text/plain" id="src-dp">
+// ── 4. DataPacks (OmniStudio / Vlocity Build Tool) ────────
+const NS_LITERAL = /\b(vlocity_cmt|vlocity_ins|vlocity_ps)__/;
+const ORG_URL = /https:\/\/[\w.-]+\.(?:my\.salesforce|lightning\.force|my\.site)\.com/;
+
+// Percorre o JSON e devolve "caminho = valor" de cada ID encontrado
+function findIds(node: unknown, trail = ""): string[] {
+  if (typeof node === "string") return looksLikeId(node) ? [`${trail} = ${node}`] : [];
+  if (node && typeof node === "object") {
+    return Object.entries(node).flatMap(([k, v]) =>
+      k === "VlocityRecordSourceKey" ? [] : findIds(v, trail ? `${trail}.${k}` : k));
+  }
+  return [];
+}
+
+for (const file of touched.filter((f) => inDatapacks(f) && f.endsWith(".json"))) {
+  const raw = read(file);
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (e) {
+    fail(`JSON inválido: ${(e as Error).message}`, file, 1);
+    continue;
+  }
+  if (NS_LITERAL.test(raw)) warn("Namespace fixo no DataPack. Use `%vlocity_namespace%`.", file, 1);
+  if (ORG_URL.test(raw)) warn("URL de uma org específica no DataPack.", file, 1);
+  const ids = findIds(json);
+  if (ids.length) fail(`ID(s) de registro fixos: \`${ids.slice(0, 3).join("`, `")}\``, file, 1);
+}
+
+// Cada pasta datapacks/<Tipo>/<Nome> precisa do arquivo principal
+const packDirs = new Set(
+  touched.filter(inDatapacks)
+    .filter((f) => f.split("/").length >= 4)
+    .map((f) => f.split("/").slice(0, 3).join("/")),
+);
+
+for (const dir of packDirs) {
+  const [, type, name] = dir.split("/");
+  const main = `${dir}/${name}_DataPack.json`;
+  if (!exists(main)) {
+    fail(`\`${dir}\` não tem \`${name}_DataPack.json\`. O DataPack fica incompleto no deploy.`);
+    continue;
+  }
+  if (["OmniScript", "IntegrationProcedure"].includes(type)) {
+    try {
+      const data = JSON.parse(read(main));
+      if (data["%vlocity_namespace%__IsActive__c"] === false) {
+        warn(`\`${name}\` (${type}) será implantado inativo.`, main, 1);
+      }
+    } catch {
+      // JSON inválido já reportado acima
+    }
+  }
+}
+</script>
+
+<script type="text/plain" id="src-sum">
+// ── 5. Resumo e ordem de deploy ──────────────────────────
+const srcCount = new Set([...touched, ...deleted_files].filter(inSrc)).size;
+const dpCount = packDirs.size;
+
+markdown(`### Resumo Salesforce
+| Área | Alterações |
+|---|---|
+| \`${SRC}\` | ${srcCount} arquivo(s) |
+| \`${DATAPACKS}\` | ${dpCount} DataPack(s) |`);
+
+if (srcCount && dpCount) {
+  markdown(`#### Ordem de deploy
+1. \`sf project deploy start --source-dir ${SRC}\` (metadados primeiro)
+2. \`vlocity packDeploy -job job.yaml\` (DataPacks dependem de objetos e campos)`);
+}
+</script>
+
+<script type="text/plain" id="src-gh">
+# .github/workflows/danger.yml
+name: Danger
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  danger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx danger ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+</script>
+
+<script type="text/plain" id="src-gl">
+# .gitlab-ci.yml
+danger:
+  image: node:20
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - npm ci
+    - npx danger ci
+  variables:
+    # token de projeto com escopo "api", salvo como variável mascarada
+    DANGER_GITLAB_API_TOKEN: $DANGER_GITLAB_API_TOKEN
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const src = (id) => { const el = document.getElementById("src-" + id); return el ? el.textContent.replace(/^\n+|\s+$/g, "") : ""; };
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  /* ---------- blocos de código ---------- */
+  function renderCode(box, text, name) {
+    const lang = box.dataset.lang || "typescript";
+    box.innerHTML = '<div class="code-head"><span class="fname"></span><button type="button" class="copy">Copiar</button></div><pre><code></code></pre>';
+    $(".fname", box).textContent = name || box.dataset.name || lang;
+    const code = $("code", box);
+    code.textContent = text;
+    code.className = "language-" + lang;
+    if (window.hljs) { try { hljs.highlightElement(code); } catch (e) {} }
+    const btn = $(".copy", box);
+    btn.addEventListener("click", () => {
+      const done = () => { btn.textContent = "Copiado"; setTimeout(() => (btn.textContent = "Copiar"), 1600); };
+      const fallback = () => {
+        const range = document.createRange(); range.selectNodeContents(code);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        btn.textContent = "Selecionado: Ctrl+C";
+      };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  }
+  $$(".code[data-src]").forEach((box) => renderCode(box, src(box.dataset.src)));
+
+  /* ---------- abas do nível 4 ---------- */
+  const parts = {
+    "tab-cfg": ["cfg", "Constantes, listas de arquivos e dois helpers. <code>looksLikeId</code> reconhece IDs de registro; <code>addedLines</code> transforma o diff estruturado em pares linha e texto, para que as mensagens apareçam inline no PR."],
+    "tab-pr": ["pr", "Regras sobre o PR em si. A descrição curta reprova o check porque o revisor e quem fará o deploy precisam saber como testar."],
+    "tab-apex": ["apex", "Estrutura (par <code>-meta.xml</code>, teste correspondente) e conteúdo. As verificações de conteúdo olham só as linhas adicionadas, então código legado não gera ruído."],
+    "tab-meta": ["meta", "Regras para o restante de <code>force-app/main/default</code>. Como o CI tem a branch do PR em disco, <code>read()</code> lê o XML final de cada arquivo."],
+    "tab-dp": ["dp", "Cada JSON alterado em <code>datapacks/</code> é validado: sintaxe, namespace, URLs e IDs. Depois cada pasta <code>&lt;Tipo&gt;/&lt;Nome&gt;</code> é conferida como unidade de deploy."],
+    "tab-sum": ["sum", "Um bloco de markdown com o tamanho da mudança por área. Quando o PR mexe nas duas pastas, o comentário lembra a ordem de deploy."],
+  };
+  function bindTabs(ids, show) {
+    ids.forEach((id) => {
+      const t = document.getElementById(id);
+      t.addEventListener("click", () => {
+        ids.forEach((o) => document.getElementById(o).setAttribute("aria-selected", String(o === id)));
+        show(id);
+      });
+    });
+    show(ids[0]);
+  }
+  bindTabs(Object.keys(parts), (id) => {
+    $("#panel-text").innerHTML = parts[id][1];
+    renderCode($("#panel-code"), src(parts[id][0]));
+  });
+  renderCode($("#full-code"), ["cfg", "pr", "apex", "meta", "dp", "sum"].map(src).join("\n\n"));
+
+  const ci = {
+    "ci-gh": ["gh", ".github/workflows/danger.yml", "Workflow mínimo. <code>pull-requests: write</code> permite o comentário e <code>statuses: write</code> permite marcar o check."],
+    "ci-gl": ["gl", ".gitlab-ci.yml", "No GitLab, o objeto do dangerfile muda: troque <code>danger.github.pr</code> por <code>danger.gitlab.mr</code> (campos <code>title</code> e <code>description</code>). As regras de <code>danger.git</code> funcionam igual."],
+  };
+  bindTabs(Object.keys(ci), (id) => {
+    $("#ci-text").innerHTML = ci[id][2];
+    renderCode($("#ci-code"), src(ci[id][0]), ci[id][1]);
+  });
+
+  /* ---------- índice ativo ---------- */
+  const links = $$(".toc a");
+  const byId = Object.fromEntries(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  links[0].classList.add("active");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          links.forEach((a) => a.classList.remove("active"));
+          byId[e.target.id] && byId[e.target.id].classList.add("active");
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    $$("main section").forEach((s) => io.observe(s));
+  }
+
+  /* ---------- simulador ---------- */
+  const S = "force-app/main/default";
+  const meta = (v, tag = "ApexClass") => `<?xml version="1.0" encoding="UTF-8"?>\n<${tag} xmlns="http://soap.sforce.com/2006/04/metadata">\n    <apiVersion>${v}</apiVersion>\n    <status>Active</status>\n</${tag}>`;
+
+  const scenarios = [
+    {
+      id: "ok", label: "PR saudável",
+      hint: "Tudo dentro das regras. Desmarque o arquivo -meta.xml da classe nova para ver uma falha.",
+      title: "CRM-1201 Desconto progressivo por volume",
+      body: "Adiciona DiscountService para aplicar desconto progressivo em oportunidades acima de 50 unidades. Como testar: rodar DiscountServiceTest.",
+      additions: 142, deletions: 8, repo: {},
+      files: [
+        { path: `${S}/classes/DiscountService.cls`, status: "A", content: "public with sharing class DiscountService {\n    public static Decimal rateFor(Integer quantity) {\n        if (quantity >= 100) return 0.15;\n        if (quantity >= 50) return 0.08;\n        return 0;\n    }\n}" },
+        { path: `${S}/classes/DiscountService.cls-meta.xml`, status: "A", content: meta("62.0") },
+        { path: `${S}/classes/DiscountServiceTest.cls`, status: "A", content: "@IsTest\nprivate class DiscountServiceTest {\n    @IsTest\n    static void appliesVolumeTiers() {\n        Assert.areEqual(0.15, DiscountService.rateFor(120));\n        Assert.areEqual(0.08, DiscountService.rateFor(60));\n        Assert.areEqual(0, DiscountService.rateFor(10));\n    }\n}" },
+        { path: `${S}/classes/DiscountServiceTest.cls-meta.xml`, status: "A", content: meta("62.0") },
+      ],
+    },
+    {
+      id: "apex", label: "Apex com problemas",
+      hint: "Título sem ticket, descrição curta, ID de fila fixo, debug e teste com SeeAllData. Tente corrigir editando o conteúdo.",
+      title: "Ajusta roteamento de casos",
+      body: "Corrige fila.",
+      additions: 64, deletions: 12, repo: {},
+      files: [
+        { path: `${S}/classes/CaseRouter.cls`, status: "M", content: "public without sharing class CaseRouter {\n    public static void route(List<Case> cases) {\n        for (Case c : cases) {\n            System.debug('Roteando caso ' + c.Id);\n            if (c.Priority == 'High') {\n                c.OwnerId = '00G5g000004XyZQEA0';\n            }\n        }\n    }\n}" },
+        { path: `${S}/classes/CaseRouter.cls-meta.xml`, status: "M", content: meta("52.0") },
+        { path: `${S}/classes/LegacyCaseTest.cls`, status: "M", content: "@IsTest(SeeAllData=true)\nprivate class LegacyCaseTest {\n    @IsTest\n    static void routesHighPriority() {\n        Case c = [SELECT Id, Priority FROM Case LIMIT 1];\n        CaseRouter.route(new List<Case>{ c });\n    }\n}" },
+        { path: `${S}/classes/CaseRouterTest.cls`, status: "A", on: false, content: "@IsTest\nprivate class CaseRouterTest {\n    @IsTest\n    static void routesHighPriorityToQueue() {\n        Case c = new Case(Priority = 'High');\n        CaseRouter.route(new List<Case>{ c });\n        Assert.isNotNull(c.OwnerId);\n    }\n}" },
+      ],
+    },
+    {
+      id: "dp", label: "DataPacks",
+      hint: "Integration Procedure inativo, elemento com namespace, URL de sandbox e ID fixo, JSON com vírgula sobrando e um OmniScript sem arquivo principal.",
+      title: "CRM-1388 IP de consulta de conta",
+      body: "Cria a Integration Procedure crm/GetAccountDetails e o OmniScript de onboarding. Testar pelo preview do OmniStudio.",
+      additions: 310, deletions: 22, repo: {},
+      files: [
+        { path: "datapacks/IntegrationProcedure/crm_GetAccountDetails/crm_GetAccountDetails_DataPack.json", status: "M", content: '{\n  "%vlocity_namespace%__IsActive__c": false,\n  "%vlocity_namespace%__Type__c": "crm",\n  "%vlocity_namespace%__SubType__c": "GetAccountDetails",\n  "Name": "crm/GetAccountDetails/Procedure",\n  "VlocityDataPackType": "SObject",\n  "VlocityRecordSourceKey": "%vlocity_namespace%__OmniScript__c/crm/GetAccountDetails/Procedure"\n}' },
+        { path: "datapacks/IntegrationProcedure/crm_GetAccountDetails/crm_GetAccountDetails_Element_HttpGetSegment.json", status: "A", content: '{\n  "Name": "HttpGetSegment",\n  "vlocity_cmt__Type__c": "HTTP Action",\n  "%vlocity_namespace%__PropertySet__c": {\n    "restPath": "https://acme--uat.sandbox.my.salesforce.com/services/apexrest/segment",\n    "defaultAccountId": "0015g00000QxT9bAAF"\n  }\n}' },
+        { path: "datapacks/IntegrationProcedure/crm_GetAccountDetails/crm_GetAccountDetails_Element_SetResponse.json", status: "A", content: '{\n  "Name": "SetResponse",\n  "%vlocity_namespace%__Type__c": "Response Action",\n}' },
+        { path: "datapacks/OmniScript/crm_Onboarding_English/crm_Onboarding_English_Element_Step1.json", status: "A", content: '{\n  "Name": "Step1",\n  "%vlocity_namespace%__Type__c": "Step"\n}' },
+        { path: "datapacks/OmniScript/crm_Onboarding_English/crm_Onboarding_English_DataPack.json", status: "A", on: false, content: '{\n  "%vlocity_namespace%__IsActive__c": true,\n  "%vlocity_namespace%__Type__c": "crm",\n  "%vlocity_namespace%__SubType__c": "Onboarding",\n  "%vlocity_namespace%__Language__c": "English",\n  "VlocityDataPackType": "SObject"\n}' },
+      ],
+    },
+    {
+      id: "mix", label: "Metadados mistos",
+      hint: "Profile, campo sem descrição, LWC sem testes, Flow, exclusão de classe e um DataRaptor. Marque destructiveChanges.xml e __tests__ para corrigir.",
+      title: "CRM-1420 Campo de segmento e card de cliente",
+      body: "Adiciona Account.Segment__c, o LWC customerCard, ajusta o Flow de escalonamento e remove o OldAccountHelper.",
+      additions: 920, deletions: 40, repo: {},
+      files: [
+        { path: `${S}/profiles/Sales User.profile-meta.xml`, status: "M", content: '<?xml version="1.0" encoding="UTF-8"?>\n<Profile xmlns="http://soap.sforce.com/2006/04/metadata">\n    <fieldPermissions>\n        <editable>true</editable>\n        <field>Account.Segment__c</field>\n        <readable>true</readable>\n    </fieldPermissions>\n</Profile>' },
+        { path: `${S}/objects/Account/fields/Segment__c.field-meta.xml`, status: "A", content: '<?xml version="1.0" encoding="UTF-8"?>\n<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">\n    <fullName>Segment__c</fullName>\n    <label>Segmento</label>\n    <type>Picklist</type>\n</CustomField>' },
+        { path: `${S}/lwc/customerCard/customerCard.js`, status: "A", content: "import { LightningElement, api } from 'lwc';\n\nexport default class CustomerCard extends LightningElement {\n    @api recordId;\n}" },
+        { path: `${S}/lwc/customerCard/customerCard.js-meta.xml`, status: "A", content: '<?xml version="1.0" encoding="UTF-8"?>\n<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">\n    <apiVersion>62.0</apiVersion>\n    <isExposed>true</isExposed>\n</LightningComponentBundle>' },
+        { path: `${S}/lwc/customerCard/__tests__/customerCard.test.js`, status: "A", on: false, content: "import { createElement } from 'lwc';\nimport CustomerCard from 'c/customerCard';\n\ndescribe('c-customer-card', () => {\n    it('renderiza', () => {\n        const el = createElement('c-customer-card', { is: CustomerCard });\n        document.body.appendChild(el);\n        expect(el).toBeTruthy();\n    });\n});" },
+        { path: `${S}/flows/Case_Escalation.flow-meta.xml`, status: "M", content: '<?xml version="1.0" encoding="UTF-8"?>\n<Flow xmlns="http://soap.sforce.com/2006/04/metadata">\n    <apiVersion>61.0</apiVersion>\n    <label>Case Escalation</label>\n    <status>Active</status>\n</Flow>' },
+        { path: `${S}/classes/OldAccountHelper.cls`, status: "D", content: "" },
+        { path: `${S}/classes/OldAccountHelper.cls-meta.xml`, status: "D", content: "" },
+        { path: "manifest/destructiveChanges.xml", status: "A", on: false, content: '<?xml version="1.0" encoding="UTF-8"?>\n<Package xmlns="http://soap.sforce.com/2006/04/metadata">\n    <types>\n        <members>OldAccountHelper</members>\n        <name>ApexClass</name>\n    </types>\n    <version>62.0</version>\n</Package>' },
+        { path: "datapacks/DataRaptor/crm_ExtractAccount/crm_ExtractAccount_DataPack.json", status: "M", content: '{\n  "Name": "crm_ExtractAccount",\n  "%vlocity_namespace%__Type__c": "Extract",\n  "VlocityDataPackType": "SObject"\n}' },
+      ],
+    },
+  ];
+
+  let state, selected = 0;
+
+  function load(id) {
+    const sc = scenarios.find((s) => s.id === id);
+    state = JSON.parse(JSON.stringify(sc));
+    state.files.forEach((f) => { if (f.on === undefined) f.on = true; });
+    selected = state.files.findIndex((f) => f.status !== "D");
+    $$("#scenarios .chip").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.id === id)));
+    $("#scenario-hint").textContent = sc.hint;
+    $("#pr-title").value = state.title;
+    $("#pr-body").value = state.body;
+    $("#pr-add").value = state.additions;
+    $("#pr-del").value = state.deletions;
+    renderFiles(); renderEditor(); run();
+  }
+
+  function renderFiles() {
+    const ul = $("#files");
+    ul.innerHTML = "";
+    state.files.forEach((f, i) => {
+      const li = document.createElement("li");
+      li.className = (i === selected ? "sel " : "") + (f.on ? "" : "off");
+      const cut = f.path.lastIndexOf("/");
+      li.innerHTML = `<input type="checkbox" id="file-${i}" ${f.on ? "checked" : ""} aria-label="Incluir ${esc(f.path)}"><span class="st ${f.status}" title="${{ A: "criado", M: "modificado", D: "removido" }[f.status]}">${f.status}</span><button type="button" class="fbtn"><span class="dir">${esc(f.path.slice(0, cut + 1))}</span>${esc(f.path.slice(cut + 1))}</button>`;
+      $("input", li).addEventListener("change", (e) => { f.on = e.target.checked; li.classList.toggle("off", !f.on); run(); });
+      $(".fbtn", li).addEventListener("click", () => { selected = i; renderFiles(); renderEditor(); });
+      ul.appendChild(li);
+    });
+  }
+
+  function renderEditor() {
+    const f = state.files[selected];
+    const ed = $("#editor");
+    if (!f) { ed.value = ""; ed.disabled = true; return; }
+    $("#editor-label").textContent = f.status === "D" ? "Arquivo removido (sem conteúdo)" : "Conteúdo de " + f.path.split("/").pop();
+    ed.disabled = f.status === "D";
+    ed.value = f.content;
+  }
+
+  $("#editor").addEventListener("input", (e) => { const f = state.files[selected]; if (f) { f.content = e.target.value; run(); } });
+  $("#pr-title").addEventListener("input", (e) => { state.title = e.target.value; run(); });
+  $("#pr-body").addEventListener("input", (e) => { state.body = e.target.value; run(); });
+  $("#pr-add").addEventListener("input", (e) => { state.additions = +e.target.value || 0; run(); });
+  $("#pr-del").addEventListener("input", (e) => { state.deletions = +e.target.value || 0; run(); });
+
+  /* As mesmas regras do dangerfile, sobre um sistema de arquivos virtual */
+  function runDanger(s) {
+    const out = { fails: [], warns: [], msgs: [], md: [] };
+    const fail = (m, f, l) => out.fails.push({ m, f, l });
+    const warn = (m, f, l) => out.warns.push({ m, f, l });
+    const message = (m, f, l) => out.msgs.push({ m, f, l });
+    const markdown = (m) => out.md.push(m);
+    const base = (p, ext) => { let b = p.split("/").pop(); if (ext && b.endsWith(ext)) b = b.slice(0, -ext.length); return b; };
+    const dirname = (p) => p.slice(0, p.lastIndexOf("/"));
+
+    const active = s.files.filter((f) => f.on);
+    const created_files = active.filter((f) => f.status === "A").map((f) => f.path);
+    const modified_files = active.filter((f) => f.status === "M").map((f) => f.path);
+    const deleted_files = active.filter((f) => f.status === "D").map((f) => f.path);
+    const touched = [...created_files, ...modified_files];
+    const disk = {};
+    Object.assign(disk, s.repo);
+    active.forEach((f) => { if (f.status !== "D") disk[f.path] = f.content; });
+    const exists = (p) => p in disk || Object.keys(disk).some((k) => k.startsWith(p + "/"));
+    const read = (p) => disk[p] || "";
+    const inSrc = (f) => f.startsWith(S + "/");
+    const inDatapacks = (f) => f.startsWith("datapacks/");
+    const looksLikeId = (x) => /^(?:0[0-9A-Za-z]{2}|a[0-9A-Za-z]{2})[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?$/.test(x) && /\d/.test(x);
+    const addedLines = (p) => read(p).split("\n").map((text, i) => ({ ln: i + 1, text }));
+
+    // 1. PR
+    if ((s.body || "").trim().length < 30) fail("Descreva o PR: o que muda, por quê e como testar.");
+    if (!/^[A-Z][A-Z0-9]+-\d+\b/.test(s.title)) warn("Inclua o ID da história no título, ex.: `CRM-1234 Ajusta roteamento de casos`.");
+    const size = s.additions + s.deletions;
+    if (size > 800) warn(`PR com ${size} linhas alteradas. Considere dividir.`);
+
+    // 2. Apex
+    const isApex = (f) => inSrc(f) && f.endsWith(".cls");
+    const isTestClass = (f) => /_?Tests?\.cls$/.test(f);
+    created_files.filter(isApex).forEach((cls) => {
+      if (!exists(cls + "-meta.xml")) fail(`Classe nova sem \`${base(cls)}-meta.xml\`.`, cls, 1);
+    });
+    touched.filter(isApex).filter((f) => !isTestClass(f)).forEach((cls) => {
+      const name = base(cls, ".cls");
+      const re = new RegExp(`/${name}_?Tests?\\.cls$`);
+      if (!touched.some((f) => re.test(f))) warn(`\`${name}\` mudou, mas nenhum \`${name}Test.cls\` foi alterado.`, cls, 1);
+    });
+    touched.filter(isApex).forEach((cls) => {
+      addedLines(cls).forEach(({ ln, text }) => {
+        if (/System\.debug\s*\(/i.test(text)) warn("Remova `System.debug` antes do merge.", cls, ln);
+        if (/without\s+sharing/i.test(text)) warn("`without sharing` ignora as regras de compartilhamento. Justifique no PR.", cls, ln);
+        if (/SeeAllData\s*=\s*true/i.test(text)) fail("Testes não devem usar `SeeAllData=true`.", cls, ln);
+        for (const m of text.matchAll(/'([0-9A-Za-z]{15}|[0-9A-Za-z]{18})'/g)) {
+          if (looksLikeId(m[1])) fail(`ID fixo \`${m[1]}\`: use Custom Metadata ou consulta.`, cls, ln);
+        }
+      });
+    });
+
+    // 3. Metadados
+    touched.filter((f) => inSrc(f) && f.endsWith("-meta.xml")).forEach((mf) => {
+      const api = read(mf).match(/<apiVersion>([\d.]+)<\/apiVersion>/);
+      if (api && parseFloat(api[1]) < 60) warn(`apiVersion ${api[1]} abaixo do mínimo (60.0).`, mf, 1);
+    });
+    const profiles = touched.filter((f) => f.startsWith(S + "/profiles/"));
+    if (profiles.length) warn(`${profiles.length} profile(s) alterado(s). Prefira Permission Sets.`);
+    created_files.filter((f) => /\/objects\/[^/]+\/fields\/[^/]+\.field-meta\.xml$/.test(f)).forEach((field) => {
+      if (!/<description>[\s\S]+?<\/description>/.test(read(field))) warn("Campo novo sem `<description>`.", field, 1);
+    });
+    created_files.filter((f) => inSrc(f) && /\/lwc\/([^/]+)\/\1\.js$/.test(f)).forEach((js) => {
+      const dir = dirname(js);
+      if (!exists(dir + "/__tests__")) warn(`Componente LWC \`${base(dir)}\` sem testes Jest em \`__tests__/\`.`, js, 1);
+    });
+    const flows = touched.filter((f) => f.endsWith(".flow-meta.xml"));
+    if (flows.length) message(`${flows.length} Flow(s) alterado(s): confirme a ativação da versão no destino.`);
+    const removed = deleted_files.filter(inSrc);
+    if (removed.length && !touched.includes("manifest/destructiveChanges.xml")) {
+      fail(`${removed.length} arquivo(s) removido(s) sem \`manifest/destructiveChanges.xml\`. A exclusão não chega à org.`);
+    }
+
+    // 4. DataPacks
+    const NS_LITERAL = /\b(vlocity_cmt|vlocity_ins|vlocity_ps)__/;
+    const ORG_URL = /https:\/\/[\w.-]+\.(?:my\.salesforce|lightning\.force|my\.site)\.com/;
+    const findIds = (node, trail = "") => {
+      if (typeof node === "string") return looksLikeId(node) ? [`${trail} = ${node}`] : [];
+      if (node && typeof node === "object") {
+        return Object.entries(node).flatMap(([k, v]) => (k === "VlocityRecordSourceKey" ? [] : findIds(v, trail ? `${trail}.${k}` : k)));
+      }
+      return [];
+    };
+    touched.filter((f) => inDatapacks(f) && f.endsWith(".json")).forEach((file) => {
+      const raw = read(file);
+      let json;
+      try { json = JSON.parse(raw); } catch (e) { fail(`JSON inválido: ${e.message}`, file, 1); return; }
+      if (NS_LITERAL.test(raw)) warn("Namespace fixo no DataPack. Use `%vlocity_namespace%`.", file, 1);
+      if (ORG_URL.test(raw)) warn("URL de uma org específica no DataPack.", file, 1);
+      const ids = findIds(json);
+      if (ids.length) fail(`ID(s) de registro fixos: \`${ids.slice(0, 3).join("`, `")}\``, file, 1);
+    });
+    const packDirs = new Set(touched.filter(inDatapacks).filter((f) => f.split("/").length >= 4).map((f) => f.split("/").slice(0, 3).join("/")));
+    packDirs.forEach((dir) => {
+      const [, type, name] = dir.split("/");
+      const main = `${dir}/${name}_DataPack.json`;
+      if (!exists(main)) { fail(`\`${dir}\` não tem \`${name}_DataPack.json\`. O DataPack fica incompleto no deploy.`); return; }
+      if (["OmniScript", "IntegrationProcedure"].includes(type)) {
+        try {
+          const data = JSON.parse(read(main));
+          if (data["%vlocity_namespace%__IsActive__c"] === false) warn(`\`${name}\` (${type}) será implantado inativo.`, main, 1);
+        } catch (e) {}
+      }
+    });
+
+    // 5. Resumo
+    const srcCount = new Set([...touched, ...deleted_files].filter(inSrc)).size;
+    const dpCount = packDirs.size;
+    markdown(`### Resumo Salesforce\n| Área | Alterações |\n|---|---|\n| \`${S}\` | ${srcCount} arquivo(s) |\n| \`datapacks\` | ${dpCount} DataPack(s) |`);
+    if (srcCount && dpCount) {
+      markdown(`#### Ordem de deploy\n1. \`sf project deploy start --source-dir ${S}\` (metadados primeiro)\n2. \`vlocity packDeploy -job job.yaml\` (DataPacks dependem de objetos e campos)`);
+    }
+    return out;
+  }
+
+  const inline = (t) => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>");
+  function renderMd(md) {
+    const lines = md.split("\n"); let html = "", i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^####\s/.test(l)) { html += `<h5>${inline(l.replace(/^#+\s/, ""))}</h5>`; i++; continue; }
+      if (/^###\s/.test(l)) { html += `<h4>${inline(l.replace(/^#+\s/, ""))}</h4>`; i++; continue; }
+      if (l.startsWith("|")) {
+        const rows = []; while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
+        const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        html += '<div class="table-scroll"><table><thead><tr>' + cells(rows[0]).map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" +
+          rows.slice(2).map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+        continue;
+      }
+      if (/^\d+\.\s/.test(l)) {
+        const items = []; while (i < lines.length && /^\d+\.\s/.test(lines[i])) items.push(lines[i++].replace(/^\d+\.\s/, ""));
+        html += "<ol>" + items.map((it) => `<li>${inline(it)}</li>`).join("") + "</ol>"; continue;
+      }
+      if (l.trim()) html += `<p>${inline(l)}</p>`;
+      i++;
+    }
+    return html;
+  }
+
+  function group(cls, title, items) {
+    if (!items.length) return "";
+    return `<div class="res-group ${cls}"><h4>${title} <span>(${items.length})</span></h4>` + items.map((it) =>
+      `<div class="res-item"><div>${inline(it.m)}</div>${it.f ? `<div class="loc">${esc(it.f.replace(S + "/", ""))}${it.l ? ":" + it.l : ""} · comentário inline</div>` : ""}</div>`).join("") + "</div>";
+  }
+
+  function run() {
+    const r = runDanger(state);
+    const st = $("#status");
+    st.innerHTML = r.fails.length
+      ? `<span class="sev fail">check falhou</span>`
+      : `<span class="sev ok">check passou</span>`;
+    let html = "";
+    if (!r.fails.length && !r.warns.length && !r.msgs.length) html += '<div class="all-good">Nenhum problema encontrado</div>';
+    html += group("fail", "Fails", r.fails) + group("warn", "Warnings", r.warns) + group("msg", "Messages", r.msgs);
+    html += r.md.map((m) => `<div class="md-out">${renderMd(m)}</div>`).join("");
+    $("#output").innerHTML = html;
+  }
+
+  const sc = $("#scenarios");
+  scenarios.forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.dataset.id = s.id; b.textContent = s.label;
+    b.setAttribute("aria-selected", "false");
+    b.addEventListener("click", () => load(s.id));
+    sc.appendChild(b);
+  });
+  load("apex");
+
+  /* ---------- filtro da referência ---------- */
+  const q = $("#api-q");
+  const groups = $$(".api-group");
+  function filterApi() {
+    const term = q.value.trim().toLowerCase();
+    let n = 0;
+    groups.forEach((g) => {
+      const groupHit = term && g.dataset.name.toLowerCase().includes(term);
+      let vis = 0;
+      $$("tbody tr", g).forEach((tr) => {
+        const hit = !term || groupHit || tr.textContent.toLowerCase().includes(term);
+        tr.hidden = !hit;
+        if (hit) vis++;
+      });
+      g.hidden = vis === 0;
+      n += vis;
+    });
+    $("#api-count").textContent = n + (n === 1 ? " item" : " itens");
+    $("#api-empty").hidden = n > 0;
+  }
+  q.addEventListener("input", filterApi);
+  filterApi();
+})();
+</script>
