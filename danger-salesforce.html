@@ -2,20 +2,20 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans:wght@400;600;700&family=Outfit:wght@500;600;700&display=swap">
 <style>
-/* Tema claro único, paleta de azuis Salesforce. Layout: barra global azul-marinho e cabeçalho de página no estilo Lightning; navegação vertical em card à esquerda, cards brancos sobre fundo cinza à direita. */
+/* Tema claro único, inspirado no Trailhead: navegação branca fixa, hero com degradê de céu e base curva, cards brancos arredondados com sombra suave, etiquetas em pílula. */
 :root {
-  --bg: #F4F7FC;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --sunken: #EEF4FF;
-  --th: #EEF4FF;
+  --sunken: #EAF5FE;
+  --th: #EAF5FE;
   --ink: #181818;
-  --muted: #4A5A72;
-  --line: #C9D7EE;
+  --muted: #5C5C5C;
+  --line: #DCE6F0;
   --accent: #0176D3;
   --accent-strong: #014486;
-  --accent-soft: #EEF4FF;
+  --accent-soft: #EAF5FE;
   --on-accent: #FFFFFF;
   --navy: #032D60;
   --sky: #1B96FF;
@@ -30,8 +30,8 @@
   --ok: #2E844A;
   --ok-soft: #EBF7E6;
   --code-bg: #F8FBFF;
-  --code-head: #D8E6FE;
-  --code-hover: #C3D8FC;
+  --code-head: #EAF5FE;
+  --code-hover: #D2EAFD;
   --code-fg: #032D60;
   --code-muted: #014486;
   --hl-key: #0176D3;
@@ -41,16 +41,22 @@
   --hl-title: #014486;
   --hl-attr: #BA0517;
   --hl-built: #7526E3;
-  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-body: "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --radius: 4px;
-  --shadow: 0 2px 2px rgba(0, 0, 0, 0.1);
+  --radius: 16px;
+  --radius-s: 4px;
+  --pill: #D2EDFE;
+  --sky-top: #43C0FE;
+  --sky-end: #EAF5FE;
+  --nav-h: 62px;
+  --shadow: 0 2px 8px -2px rgba(23, 23, 23, 0.08), 0 8px 16px -4px rgba(23, 23, 23, 0.1);
 }
 :root { color-scheme: light; }
 
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
@@ -66,8 +72,8 @@ code { font-family: var(--font-mono); font-size: 0.86em; }
   background: var(--sunken); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere;
 }
 h1, h2, h3, h4 { color: var(--navy); font-family: var(--font-display); text-wrap: balance; line-height: 1.25; margin: 0; }
-h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); font-weight: 700; letter-spacing: -0.005em; }
-h3 { font-size: 1.125rem; font-weight: 700; }
+h2 { font-size: clamp(1.65rem, 2.8vw, 2.1rem); font-weight: 600; letter-spacing: -0.005em; }
+h3 { font-size: 1.25rem; font-weight: 600; }
 p { margin: 0; }
 .wrap {
   max-width: 1200px; margin: 0 auto;
@@ -75,36 +81,59 @@ p { margin: 0; }
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
+/* ---------- Barra de progresso de leitura ---------- */
+.read-progress {
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 5px; z-index: 100;
+  background: var(--sky-soft); pointer-events: none;
+}
+.read-progress span {
+  display: block; height: 100%; transform: scaleX(0); transform-origin: left center;
+  background: linear-gradient(90deg, var(--sky), var(--accent), var(--navy));
+}
+@media print { .read-progress { display: none; } }
+
 /* ---------- Barra global e cabeçalho ---------- */
-.global-bar { background: linear-gradient(90deg, var(--navy), var(--accent-strong)); color: var(--on-navy); }
-.global-bar .wrap { display: flex; align-items: center; gap: 14px; padding-block: 12px; }
-.waffle { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; flex: none; }
-.waffle i { width: 4px; height: 4px; border-radius: 50%; background: var(--on-navy); }
-.app-name { font-weight: 700; font-size: 1rem; }
-.bar-sep { width: 1px; height: 20px; background: var(--on-navy); opacity: 0.35; }
-.bar-meta { font-size: 0.85rem; opacity: 0.8; }
-.hero { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--surface) 0%, var(--sky-soft) 160%); box-shadow: var(--shadow); }
+.global-bar {
+  position: sticky; top: 0; z-index: 50; background: var(--surface); color: var(--navy); border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.global-bar .wrap { display: flex; align-items: center; gap: 28px; height: var(--nav-h); }
+.app-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--navy); text-decoration: none; white-space: nowrap; }
+.bar-links { display: flex; gap: 28px; margin-right: auto; }
+.bar-links a { color: var(--navy); font-weight: 600; font-size: 0.95rem; text-decoration: none; white-space: nowrap; }
+.bar-links a:hover { color: var(--accent); text-decoration: underline; }
+.btn {
+  display: inline-block; padding: 12px 28px; border: 2px solid var(--accent); border-radius: var(--radius-s); background: var(--accent);
+  color: var(--on-accent); font-weight: 700; line-height: 1.4; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn.alt { background: var(--surface); color: var(--accent); }
+.btn.alt:hover { background: var(--sunken); color: var(--accent-strong); }
+.global-bar .btn { padding: 7px 18px; font-size: 0.95rem; margin-left: auto; }
+.hero {
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-end) 88%);
+  clip-path: ellipse(110% 100% at 50% 0);
+}
 .hero .wrap {
-  padding-block: 32px;
-  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center;
+  padding-block: 56px 112px;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center;
 }
-.ph-title { display: flex; gap: 14px; align-items: flex-start; }
+.ph-title { display: grid; gap: 18px; }
 .icon-tile {
-  flex: none; width: 48px; height: 48px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent);
-  display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 50%; background: var(--surface); color: var(--accent);
+  border: 4px solid var(--navy); display: grid; place-items: center;
 }
-.eyebrow {
-  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-}
+.eyebrow { font-size: 0.9rem; font-weight: 700; color: var(--navy); }
+.hero { scroll-margin-top: 100px; }
 .hero h1 {
-  font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.1;
-  margin-top: 4px;
+  font-size: clamp(2.2rem, 4.6vw, 3.25rem); font-weight: 600; letter-spacing: -0.01em; line-height: 1.12;
+  margin-top: 6px;
 }
-.hero h1 span { color: var(--accent); }
-.hero .lede { margin-top: 18px; font-size: 1.1rem; color: var(--muted); max-width: 56ch; }
-.hero .lede strong { color: var(--ink); font-weight: 600; }
-.hero-meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.9rem; color: var(--muted); }
-.hero-meta code { background: var(--sunken); }
+.hero-cta { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.hero .lede { margin-top: 18px; font-size: 1.1rem; color: var(--ink); max-width: 56ch; }
+.hero .lede strong { font-weight: 700; }
+.hero-meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.9rem; color: var(--ink); }
+.hero code { background: rgba(255, 255, 255, 0.65); }
 
 /* Mini comentário de PR */
 .pr-comment { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); overflow: hidden; min-width: 0; box-shadow: var(--shadow); }
@@ -122,7 +151,7 @@ p { margin: 0; }
 
 /* ---------- Layout principal ---------- */
 .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding-block: 40px 80px; }
-.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; }
+.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 20px); align-self: start; }
 .toc ol {
   list-style: none; margin: 0; padding: 8px 0; display: grid; gap: 0;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -135,16 +164,17 @@ p { margin: 0; }
 .toc a:hover { background: var(--sunken); }
 .toc a.active { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
 main { min-width: 0; display: grid; gap: 72px; }
-section { scroll-margin-top: 24px; display: grid; gap: 20px; min-width: 0; }
+section { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 24px); display: grid; gap: 20px; min-width: 0; }
 .sec-head { display: grid; gap: 8px; }
 .level-tag {
-  display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.75rem;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 3px 12px; border-radius: 999px;
+  background: var(--pill); color: var(--navy); font-size: 0.75rem; font-weight: 700;
 }
 .level-tag .bars { display: inline-flex; gap: 3px; }
-.level-tag .bars i { width: 14px; height: 6px; background: var(--line); border-radius: 1px; }
+.level-tag .bars i { width: 12px; height: 6px; background: var(--surface); border-radius: 3px; }
 .level-tag .bars i.on { background: var(--accent); }
 .prose { display: grid; gap: 14px; max-width: 70ch; }
+p.prose { display: block; }
 .prose ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .muted { color: var(--muted); }
 
@@ -199,7 +229,7 @@ th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .note {
-  border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: var(--radius);
+  background: var(--accent-soft); padding: 16px 20px; border-radius: var(--radius);
   font-size: 0.93rem; max-width: 75ch;
 }
 .note b { font-weight: 600; }
@@ -221,8 +251,8 @@ th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; colo
 .tab:hover { color: var(--ink); border-bottom-color: var(--line); }
 .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .chip {
-  font: inherit; font-size: 0.875rem; font-weight: 600; padding: 6px 14px; border: 1px solid var(--line);
-  background: var(--surface); color: var(--accent); border-radius: var(--radius); cursor: pointer;
+  font: inherit; font-size: 0.875rem; font-weight: 600; padding: 6px 14px; border: 1px solid var(--accent);
+  background: var(--surface); color: var(--accent); border-radius: var(--radius-s); cursor: pointer;
 }
 .chip:hover { background: var(--sunken); }
 .chip[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -243,7 +273,7 @@ details.full .code { border-radius: 0 0 var(--radius) var(--radius); }
 .scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
 label.f { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); }
 input[type="text"], input[type="number"], textarea {
-  font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  font: inherit; font-size: 0.92rem; color: var(--ink); background: var(--bg); border: 1px solid #747474;
   border-radius: 4px; padding: 8px 10px; width: 100%;
 }
 textarea { resize: vertical; }
@@ -266,7 +296,7 @@ textarea { resize: vertical; }
 #editor { font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.55; min-height: 220px; white-space: pre; overflow-x: auto; }
 .hint { font-size: 0.82rem; color: var(--muted); }
 
-.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.result { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 16px); }
 .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .res-group { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
 .res-group h4 {
@@ -287,31 +317,47 @@ textarea { resize: vertical; }
 
 /* CI */
 .refs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.refs a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; }
+.refs a { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); text-decoration: none; }
 .refs a b { color: var(--ink); font-weight: 600; }
 .refs a span { color: var(--muted); font-size: 0.88rem; }
 .refs a:hover { border-color: var(--accent); }
-footer { border-top: 1px solid var(--line); }
-footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
+footer { background: linear-gradient(180deg, var(--surface), var(--sky-end)); }
+footer .wrap { padding-block: 56px 32px; font-size: 0.85rem; color: var(--muted); }
+
+/* ---------- Exemplo projeto ---------- */
+.explorer { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.fx {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 20px); display: grid; padding: 8px 0; min-width: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  font-family: var(--font-mono); font-size: 0.8rem;
+}
+.fx-dir, .fx-file { padding: 5px 12px 5px calc(12px + var(--d) * 16px); }
+.fx-dir { color: var(--muted); }
+.fx-file {
+  font: inherit; text-align: left; color: var(--ink); background: none; border: 0; box-shadow: inset 0 0 0 var(--accent); cursor: pointer;
+}
+.fx-file:hover { background: var(--sunken); }
+.fx-file:focus-visible { outline-offset: -2px; }
+.fx-file[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; box-shadow: inset 4px 0 0 var(--accent); }
 
 /* ---------- Boas práticas ---------- */
 .practices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .practice {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
-  padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0;
+  padding: 24px; display: grid; gap: 10px; align-content: start; min-width: 0;
 }
 .practice h3 { font-size: 1.05rem; }
 .practice p { font-size: 0.93rem; color: var(--muted); }
 .cat {
-  justify-self: start; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong);
+  justify-self: start; font-size: 0.75rem; font-weight: 700;
+  padding: 3px 12px; border-radius: 999px; background: var(--pill); color: var(--navy);
 }
 .cat.sec { background: var(--fail-soft); color: var(--fail); }
 
 /* ---------- Referência da API ---------- */
 .api-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .search { flex: 1 1 280px; position: relative; max-width: 480px; }
-.search input { padding-left: 34px; background: var(--surface); box-shadow: var(--shadow); }
+.search input { padding-left: 36px; background: var(--surface); border-radius: 999px; }
 .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .api-count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .api-groups { display: grid; gap: 24px; }
@@ -322,18 +368,20 @@ footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
 .api-empty { padding: 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); }
 @media (max-width: 700px) {
   .practices { grid-template-columns: minmax(0, 1fr); }
-  .bar-meta, .bar-sep { display: none; }
 }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
-  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 32px; }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 36px 88px; }
+  .hero { clip-path: ellipse(160% 100% at 50% 0); }
+  .bar-links { display: none; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px 64px; }
   .toc { position: static; }
   .toc ol { display: flex; overflow-x: auto; border-left: 0; border-bottom: 2px solid var(--line); gap: 0; }
   .toc a { margin-left: 0; margin-bottom: -2px; border-left: 0; border-bottom: 2px solid transparent; white-space: nowrap; }
   .toc a.active { border-bottom-color: var(--accent); }
-  .sim, .two { grid-template-columns: minmax(0, 1fr); }
+  .sim, .two, .explorer { grid-template-columns: minmax(0, 1fr); }
+  .fx { position: static; }
   .result { position: static; }
   .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow li:nth-child(3) { border-left: 0; }
@@ -349,18 +397,30 @@ footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
 }
 </style>
 
-<div class="global-bar"><div class="wrap"><span class="waffle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="app-name">Guia Danger JS</span><span class="bar-sep" aria-hidden="true"></span><span class="bar-meta">Revisão automatizada de pull requests</span></div></div>
-<header class="hero">
+<nav class="global-bar" aria-label="Principal"><div class="wrap">
+  <a class="app-name" href="#topo">Guia Danger JS</a>
+  <div class="bar-links">
+    <a href="#nivel-1">Níveis</a>
+    <a href="#exemplo-projeto">Exemplo projeto</a>
+    <a href="#boas-praticas">Boas práticas</a>
+    <a href="#referencia-api">API</a>
+  </div>
+  <a class="btn" href="#simulador">Simulador</a>
+</div></nav>
+<div class="read-progress" id="read-progress" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+
+<header class="hero" id="topo">
   <div class="wrap">
     <div>
       <div class="ph-title">
         <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <div>
           <div class="eyebrow">Guia prático · danger/danger-js</div>
-          <h1>Danger JS para <span>Salesforce</span></h1>
+          <h1>Danger JS para Salesforce</h1>
         </div>
       </div>
       <p class="lede">Danger roda no CI a cada pull request, lê o que mudou e comenta no PR. Você escreve as regras de revisão em um <strong>dangerfile</strong> e elas passam a valer para o time inteiro. Este guia vai de uma regra de três linhas até a validação completa de <code>force-app/main/default</code> e <code>datapacks</code>.</p>
+      <div class="hero-cta"><a class="btn" href="#nivel-1">Comece agora</a><a class="btn alt" href="#simulador">Testar no simulador</a></div>
       <div class="hero-meta">
         <span><code>npm i -D danger</code></span>
         <span>TypeScript ou JavaScript</span>
@@ -389,6 +449,7 @@ footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
       <li><a href="#nivel-4"><small>Nível 4</small>Repositório Salesforce</a></li>
       <li><a href="#simulador"><small>Prática</small>Simulador de PR</a></li>
       <li><a href="#nivel-5"><small>Nível 5</small>Rodando no CI</a></li>
+      <li><a href="#exemplo-projeto"><small>Modelo</small>Exemplo projeto</a></li>
       <li><a href="#boas-praticas"><small>Guia</small>Boas práticas</a></li>
       <li><a href="#referencia-api"><small>Consulta</small>Referência da API</a></li>
       <li><a href="#links"><small>Fim</small>Links</a></li>
@@ -621,6 +682,64 @@ footer .wrap { padding-block: 24px; font-size: 0.85rem; color: var(--muted); }
       <div class="prose">
         <p>O passo seguinte natural é combinar o Danger com as ferramentas que você já roda: publicar no PR o resultado do PMD/Code Analyzer, dos testes Jest de LWC ou de um <code>sf project deploy validate</code>, lendo os relatórios que esses passos geram.</p>
       </div>
+    </section>
+
+    <!-- EXEMPLO PROJETO -->
+    <section id="exemplo-projeto">
+      <div class="sec-head">
+        <div class="level-tag">Modelo</div>
+        <h2>Exemplo projeto</h2>
+      </div>
+      <div class="prose">
+        <p>O dangerfile único do nível 4 funciona bem no começo. Quando as regras crescem, divida-as em módulos. Esta estrutura atende repositórios com <code>force-app/main/default</code> e <code>datapacks</code>: cada regra é independente e fácil de testar, e um reporter central monta o placar no final.</p>
+      </div>
+      <div class="flow">
+        <ol>
+          <li><span class="n">1</span><b>Contexto</b><span><code>utils.ts</code> reúne o que as regras podem consultar; os limites ficam em <code>config.ts</code>.</span></li>
+          <li><span class="n">2</span><b>Regras</b><span>Cada módulo de <code>rules/</code> recebe o contexto e reporta o que achou.</span></li>
+          <li><span class="n">3</span><b>Reporter</b><span><code>report.ts</code> reúne os resultados de todos os módulos.</span></li>
+          <li><span class="n">4</span><b>Placar</b><span>Um comentário no PR, com os totais por módulo.</span></li>
+        </ol>
+      </div>
+
+      <h3>Arquivos do projeto</h3>
+      <div class="explorer">
+        <div class="fx" role="tablist" aria-label="Arquivos do projeto" aria-orientation="vertical">
+          <span class="fx-dir" role="presentation" style="--d:0">.github/workflows/</span>
+          <button class="fx-file" role="tab" id="ex-wf" aria-selected="false" aria-controls="ex-panel" style="--d:1">danger.yaml</button>
+          <span class="fx-dir" role="presentation" style="--d:0">danger/</span>
+          <button class="fx-file" role="tab" id="ex-config" aria-selected="false" aria-controls="ex-panel" style="--d:1">config.ts</button>
+          <button class="fx-file" role="tab" id="ex-utils" aria-selected="false" aria-controls="ex-panel" style="--d:1">utils.ts</button>
+          <button class="fx-file" role="tab" id="ex-report" aria-selected="false" aria-controls="ex-panel" style="--d:1">report.ts</button>
+          <span class="fx-dir" role="presentation" style="--d:1">rules/</span>
+          <button class="fx-file" role="tab" id="ex-hygiene" aria-selected="false" aria-controls="ex-panel" style="--d:2">pr-hygiene.ts</button>
+          <button class="fx-file" role="tab" id="ex-apex" aria-selected="false" aria-controls="ex-panel" style="--d:2">apex.ts</button>
+          <button class="fx-file" role="tab" id="ex-metadata" aria-selected="false" aria-controls="ex-panel" style="--d:2">metadata.ts</button>
+          <button class="fx-file" role="tab" id="ex-lwc" aria-selected="false" aria-controls="ex-panel" style="--d:2">lwc.ts</button>
+          <button class="fx-file" role="tab" id="ex-datapacks" aria-selected="false" aria-controls="ex-panel" style="--d:2">datapacks.ts</button>
+          <span class="fx-dir" role="presentation" style="--d:0">raiz do repositório</span>
+          <button class="fx-file" role="tab" id="ex-dangerfile" aria-selected="true" aria-controls="ex-panel" style="--d:1">dangerfile.ts</button>
+          <button class="fx-file" role="tab" id="ex-pkg" aria-selected="false" aria-controls="ex-panel" style="--d:1">package.json</button>
+        </div>
+        <div class="panel" id="ex-panel" role="tabpanel">
+          <p class="prose" id="ex-text"></p>
+          <div class="code" id="ex-code"></div>
+        </div>
+      </div>
+
+      <h3>O placar no PR</h3>
+      <div class="prose"><p>Depois das mensagens de cada regra, o comentário termina com uma linha por módulo. Este é o resultado de um <code>npm run danger:local</code> em um repositório com problemas propositais. Nesse modo não existe PR, por isso a higiene aparece zerada.</p></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Módulo</th><th>Falhas</th><th>Avisos</th><th>Mensagens</th></tr></thead>
+          <tbody><tr><td>✅ Higiene do PR</td><td>0</td><td>0</td><td>0</td></tr><tr><td>❌ Apex</td><td>3</td><td>3</td><td>0</td></tr><tr><td>❌ Metadados</td><td>1</td><td>3</td><td>1</td></tr><tr><td>❌ LWC</td><td>1</td><td>2</td><td>0</td></tr><tr><td>❌ DataPacks</td><td>3</td><td>3</td><td>1</td></tr></tbody>
+        </table>
+      </div>
+
+      <h3>Testando uma regra</h3>
+      <div class="prose"><p>O teste não precisa de GitHub, token nem PR: monte um <code>Context</code> falso, execute a regra e confira <code>reporter.findings</code>. Rode com <code>npm run danger:test</code>.</p></div>
+      <div class="code" data-src="ex-test" data-lang="typescript" data-name="danger/rules/apex.test.ts"></div>
+      <p class="note"><b>Para criar uma regra:</b> adicione um arquivo em <code>danger/rules/</code> que exporte um <code>Rule</code>, com <code>name</code> e <code>run</code>, e inclua-o na lista do <code>dangerfile.ts</code>. O placar ganha a linha nova sozinho.</p>
     </section>
 
     <!-- BOAS PRÁTICAS -->
@@ -1131,6 +1250,470 @@ danger:
     DANGER_GITLAB_API_TOKEN: $DANGER_GITLAB_API_TOKEN
 </script>
 
+<script type="text/plain" id="src-ex-wf">
+name: Danger
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  danger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Testa as regras
+        run: npm run danger:test
+      - name: Revisa o PR
+        run: npm run danger:ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+</script>
+
+<script type="text/plain" id="src-ex-config">
+// Tudo o que muda de um time para outro fica aqui.
+export const config = {
+  src: "force-app/main/default",
+  datapacks: "datapacks",
+  destructiveManifest: "manifest/destructiveChanges.xml",
+
+  minApiVersion: 60,
+  maxPrLines: 800,
+  minBodyLength: 30,
+  ticket: /^[A-Z][A-Z0-9]+-\d+\b/, // ex.: CRM-1234
+};
+</script>
+
+<script type="text/plain" id="src-ex-utils">
+import type { DangerDSLType } from "danger";
+import * as fs from "fs";
+import { config } from "./config";
+
+export interface AddedLine {
+  ln: number;
+  text: string;
+}
+
+// Tudo o que uma regra pode consultar. Nos testes, basta um objeto falso.
+export interface Context {
+  pr?: { title: string; body: string | null; additions: number; deletions: number };
+  created: string[];
+  touched: string[]; // criados + modificados
+  deleted: string[];
+  exists(file: string): boolean;
+  read(file: string): string;
+  addedLines(file: string): Promise<AddedLine[]>;
+}
+
+export function createContext(danger: DangerDSLType): Context {
+  const { created_files, modified_files, deleted_files } = danger.git;
+  const exists = (file: string) => fs.existsSync(file);
+
+  return {
+    pr: danger.github?.pr, // indefinido em `danger local`
+    created: created_files,
+    touched: [...created_files, ...modified_files],
+    deleted: deleted_files,
+    exists,
+    read: (file) => (exists(file) ? fs.readFileSync(file, "utf8") : ""),
+    async addedLines(file) {
+      const diff = await danger.git.structuredDiffForFile(file);
+      if (!diff) return [];
+      return (diff.chunks.flatMap((c) => c.changes) as any[])
+        .filter((c) => c.type === "add")
+        .map((c) => ({ ln: c.ln, text: c.content.slice(1) }));
+    },
+  };
+}
+
+export const inSrc = (file: string) => file.startsWith(`${config.src}/`);
+export const inDatapacks = (file: string) => file.startsWith(`${config.datapacks}/`);
+
+// ID de registro: 15 ou 18 caracteres, prefixo 0xx/axx, ao menos um dígito
+export function looksLikeId(value: string): boolean {
+  return /^[0a][0-9A-Za-z]{14}(?:[0-9A-Za-z]{3})?$/.test(value) && /\d/.test(value);
+}
+</script>
+
+<script type="text/plain" id="src-ex-report">
+import type { Context } from "./utils";
+
+type Level = "fail" | "warn" | "message";
+type Send = (text: string, file?: string, line?: number) => void;
+
+// O que cada regra recebe para reportar
+export type RuleReport = Record<Level, Send>;
+
+export interface Rule {
+  name: string;
+  run(ctx: Context, report: RuleReport): void | Promise<void>;
+}
+
+interface Finding {
+  rule: string;
+  level: Level;
+  text: string;
+  file?: string;
+  line?: number;
+}
+
+export class Reporter {
+  readonly findings: Finding[] = [];
+  private readonly rules: string[] = [];
+
+  // Executa uma regra. Se ela quebrar, as outras continuam rodando.
+  async run(rule: Rule, ctx: Context): Promise<void> {
+    this.rules.push(rule.name);
+    const send = (level: Level): Send => (text, file, line) => {
+      this.findings.push({ rule: rule.name, level, text, file, line });
+    };
+    const report = { fail: send("fail"), warn: send("warn"), message: send("message") };
+
+    try {
+      await rule.run(ctx, report);
+    } catch (e) {
+      report.fail(`A regra \`${rule.name}\` quebrou: ${(e as Error).message}`);
+    }
+  }
+
+  // Tabela com uma linha por módulo
+  scoreboard(): string {
+    const rows = this.rules.map((rule) => {
+      const count = (level: Level) =>
+        this.findings.filter((f) => f.rule === rule && f.level === level).length;
+      const [fails, warns, messages] = [count("fail"), count("warn"), count("message")];
+      const icon = fails ? "❌" : warns ? "⚠️" : "✅";
+      return `| ${icon} ${rule} | ${fails} | ${warns} | ${messages} |`;
+    });
+
+    return [
+      "### Placar da revisão",
+      "",
+      "| Módulo | Falhas | Avisos | Mensagens |",
+      "|---|:-:|:-:|:-:|",
+      ...rows,
+    ].join("\n");
+  }
+
+  // Único ponto que fala com o Danger
+  publish(out: RuleReport & { markdown: (text: string) => void }): void {
+    for (const { level, text, file, line } of this.findings) {
+      out[level](text, file, line);
+    }
+    out.markdown(this.scoreboard());
+  }
+}
+</script>
+
+<script type="text/plain" id="src-ex-hygiene">
+import { config } from "../config";
+import type { Rule } from "../report";
+
+export const prHygiene: Rule = {
+  name: "Higiene do PR",
+
+  run({ pr }, report) {
+    if (!pr) return; // `danger local` não tem PR
+
+    if ((pr.body ?? "").trim().length < config.minBodyLength) {
+      report.fail("Descreva o PR: o que muda, por quê e como testar.");
+    }
+    if (!config.ticket.test(pr.title)) {
+      report.warn("Inclua o ID da história no título, ex.: `CRM-1234 Ajusta roteamento`.");
+    }
+
+    const size = pr.additions + pr.deletions;
+    if (size > config.maxPrLines) {
+      report.warn(`PR com ${size} linhas alteradas. Considere dividir.`);
+    }
+  },
+};
+</script>
+
+<script type="text/plain" id="src-ex-apex">
+import * as path from "path";
+import type { Rule } from "../report";
+import { inSrc, looksLikeId } from "../utils";
+
+const isApex = (f: string) => inSrc(f) && f.endsWith(".cls");
+const isTestClass = (f: string) => /_?Tests?\.cls$/.test(f);
+
+export const apex: Rule = {
+  name: "Apex",
+
+  async run(ctx, report) {
+    for (const cls of ctx.created.filter(isApex)) {
+      if (!ctx.exists(`${cls}-meta.xml`)) {
+        report.fail(`Classe nova sem \`${path.basename(cls)}-meta.xml\`.`, cls, 1);
+      }
+    }
+
+    const classes = ctx.touched.filter(isApex);
+
+    for (const cls of classes.filter((f) => !isTestClass(f))) {
+      const name = path.basename(cls, ".cls");
+      const test = new RegExp(`/${name}_?Tests?\\.cls$`);
+      if (!ctx.touched.some((f) => test.test(f))) {
+        report.warn(`\`${name}\` mudou, mas o teste dela não.`, cls, 1);
+      }
+    }
+
+    // Só as linhas adicionadas: código legado não gera ruído
+    for (const cls of classes) {
+      for (const { ln, text } of await ctx.addedLines(cls)) {
+        if (/System\.debug\s*\(/i.test(text)) {
+          report.warn("Remova `System.debug` antes do merge.", cls, ln);
+        }
+        if (/without\s+sharing/i.test(text)) {
+          report.warn("`without sharing` ignora o compartilhamento. Justifique no PR.", cls, ln);
+        }
+        if (/SeeAllData\s*=\s*true/i.test(text)) {
+          report.fail("Testes não devem usar `SeeAllData=true`.", cls, ln);
+        }
+        const literals = (text.match(/'[^']*'/g) ?? []).map((s) => s.slice(1, -1));
+        for (const id of literals.filter(looksLikeId)) {
+          report.fail(`ID fixo \`${id}\`: use Custom Metadata ou consulta.`, cls, ln);
+        }
+      }
+    }
+  },
+};
+</script>
+
+<script type="text/plain" id="src-ex-metadata">
+import { config } from "../config";
+import type { Rule } from "../report";
+import { inSrc } from "../utils";
+
+const isField = (f: string) => /\/objects\/[^/]+\/fields\/[^/]+\.field-meta\.xml$/.test(f);
+
+export const metadata: Rule = {
+  name: "Metadados",
+
+  run(ctx, report) {
+    const touched = ctx.touched.filter(inSrc);
+
+    for (const meta of touched.filter((f) => f.endsWith("-meta.xml"))) {
+      const api = ctx.read(meta).match(/<apiVersion>([\d.]+)<\/apiVersion>/);
+      if (api && parseFloat(api[1]) < config.minApiVersion) {
+        report.warn(`apiVersion ${api[1]} abaixo do mínimo (${config.minApiVersion}.0).`, meta, 1);
+      }
+    }
+
+    for (const field of ctx.created.filter((f) => inSrc(f) && isField(f))) {
+      if (!/<description>[\s\S]+?<\/description>/.test(ctx.read(field))) {
+        report.warn("Campo novo sem `<description>`.", field, 1);
+      }
+    }
+
+    const profiles = touched.filter((f) => f.startsWith(`${config.src}/profiles/`));
+    if (profiles.length) {
+      report.warn(`${profiles.length} profile(s) alterado(s). Prefira Permission Sets.`);
+    }
+
+    const flows = touched.filter((f) => f.endsWith(".flow-meta.xml"));
+    if (flows.length) {
+      report.message(`${flows.length} Flow(s) alterado(s): confirme a ativação no destino.`);
+    }
+
+    const removed = ctx.deleted.filter(inSrc);
+    if (removed.length && !ctx.touched.includes(config.destructiveManifest)) {
+      report.fail(`${removed.length} arquivo(s) removido(s) sem \`${config.destructiveManifest}\`.`);
+    }
+  },
+};
+</script>
+
+<script type="text/plain" id="src-ex-lwc">
+import * as path from "path";
+import type { Rule } from "../report";
+import { inSrc } from "../utils";
+
+const isLwcJs = (f: string) => inSrc(f) && /\/lwc\/.+\.js$/.test(f);
+const isJest = (f: string) => f.includes("/__tests__/");
+const isComponent = (f: string) => /\/lwc\/([^/]+)\/\1\.js$/.test(f); // lwc/nome/nome.js
+
+export const lwc: Rule = {
+  name: "LWC",
+
+  async run(ctx, report) {
+    for (const js of ctx.created.filter((f) => isLwcJs(f) && isComponent(f))) {
+      const dir = path.posix.dirname(js);
+      if (!ctx.exists(`${dir}/__tests__`)) {
+        report.warn(`\`${path.basename(dir)}\` não tem testes Jest em \`__tests__/\`.`, js, 1);
+      }
+    }
+
+    for (const js of ctx.touched.filter(isLwcJs)) {
+      for (const { ln, text } of await ctx.addedLines(js)) {
+        if (isJest(js) && /\b(it|describe|test)\.only\(/.test(text)) {
+          report.fail("`.only` esquecido: os outros testes não vão rodar.", js, ln);
+        }
+        if (!isJest(js) && /console\.log\(/.test(text)) {
+          report.warn("Remova o `console.log`.", js, ln);
+        }
+      }
+    }
+  },
+};
+</script>
+
+<script type="text/plain" id="src-ex-datapacks">
+import type { Rule } from "../report";
+import { inDatapacks, inSrc, looksLikeId } from "../utils";
+
+const NAMESPACE = /\bvlocity_(cmt|ins|ps)__/;
+const ORG_URL = /https:\/\/[\w.-]+\.(my\.salesforce|lightning\.force|my\.site)\.com/;
+
+// Percorre o JSON e devolve "caminho = valor" de cada ID encontrado
+function findIds(node: unknown, trail = ""): string[] {
+  if (typeof node === "string") return looksLikeId(node) ? [`${trail} = ${node}`] : [];
+  if (!node || typeof node !== "object") return [];
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === "VlocityRecordSourceKey" ? [] : findIds(value, trail ? `${trail}.${key}` : key));
+}
+
+function parse(raw: string): { json?: any; error?: string } {
+  try {
+    return { json: JSON.parse(raw) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+export const datapacks: Rule = {
+  name: "DataPacks",
+
+  run(ctx, report) {
+    const touched = ctx.touched.filter(inDatapacks);
+
+    for (const file of touched.filter((f) => f.endsWith(".json"))) {
+      const raw = ctx.read(file);
+      const { json, error } = parse(raw);
+      if (error) {
+        report.fail(`JSON inválido: ${error}`, file, 1);
+        continue;
+      }
+      if (NAMESPACE.test(raw)) report.warn("Namespace fixo. Use `%vlocity_namespace%`.", file, 1);
+      if (ORG_URL.test(raw)) report.warn("URL de uma org específica no DataPack.", file, 1);
+      const ids = findIds(json);
+      if (ids.length) {
+        report.fail(`ID(s) de registro fixos: \`${ids.slice(0, 3).join("`, `")}\``, file, 1);
+      }
+    }
+
+    // Cada pasta datapacks/<Tipo>/<Nome> é uma unidade de deploy
+    const dirs = touched
+      .filter((f) => f.split("/").length >= 4)
+      .map((f) => f.split("/").slice(0, 3).join("/"))
+      .filter((dir, i, all) => all.indexOf(dir) === i);
+
+    for (const dir of dirs) {
+      const [, type, name] = dir.split("/");
+      const main = `${dir}/${name}_DataPack.json`;
+      if (!ctx.exists(main)) {
+        report.fail(`\`${dir}\` não tem \`${name}_DataPack.json\`: deploy incompleto.`);
+        continue;
+      }
+      const { json } = parse(ctx.read(main));
+      const activatable = ["OmniScript", "IntegrationProcedure"].includes(type);
+      if (activatable && json?.["%vlocity_namespace%__IsActive__c"] === false) {
+        report.warn(`\`${name}\` (${type}) será implantado inativo.`, main, 1);
+      }
+    }
+
+    if (dirs.length && ctx.touched.some(inSrc)) {
+      report.message("PR com metadados e DataPacks: implante `force-app` antes de `datapacks`.");
+    }
+  },
+};
+</script>
+
+<script type="text/plain" id="src-ex-dangerfile">
+import { danger, fail, markdown, message, schedule, warn } from "danger";
+import { Reporter } from "./danger/report";
+import { createContext } from "./danger/utils";
+import { apex } from "./danger/rules/apex";
+import { datapacks } from "./danger/rules/datapacks";
+import { lwc } from "./danger/rules/lwc";
+import { metadata } from "./danger/rules/metadata";
+import { prHygiene } from "./danger/rules/pr-hygiene";
+
+// Regra nova? Crie o arquivo em danger/rules/ e adicione aqui.
+const rules = [prHygiene, apex, metadata, lwc, datapacks];
+
+schedule(async () => {
+  const ctx = createContext(danger);
+  const reporter = new Reporter();
+
+  for (const rule of rules) {
+    await reporter.run(rule, ctx);
+  }
+
+  reporter.publish({ fail, warn, message, markdown });
+});
+</script>
+
+<script type="text/plain" id="src-ex-pkg">
+{
+  "name": "crm-salesforce",
+  "private": true,
+  "scripts": {
+    "danger:ci": "danger ci",
+    "danger:pr": "danger pr",
+    "danger:local": "danger local --base main",
+    "danger:test": "vitest run danger"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "danger": "^14.2.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
+</script>
+
+<script type="text/plain" id="src-ex-test">
+import { expect, test } from "vitest";
+import { Reporter } from "../report";
+import type { Context } from "../utils";
+import { apex } from "./apex";
+
+const cls = "force-app/main/default/classes/CaseRouter.cls";
+
+const fakeContext = (over: Partial<Context> = {}): Context => ({
+  created: [],
+  touched: [],
+  deleted: [],
+  exists: () => true,
+  read: () => "",
+  addedLines: async () => [],
+  ...over,
+});
+
+test("reprova ID de registro fixo", async () => {
+  const reporter = new Reporter();
+
+  await reporter.run(apex, fakeContext({
+    touched: [cls, cls.replace(".cls", "Test.cls")],
+    addedLines: async (file) =>
+      file === cls ? [{ ln: 6, text: "c.OwnerId = '00G5g000004XyZQEA0';" }] : [],
+  }));
+
+  expect(reporter.findings).toMatchObject([{ level: "fail", file: cls, line: 6 }]);
+});
+</script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
 (function () {
@@ -1194,6 +1777,29 @@ danger:
     $("#ci-text").innerHTML = ci[id][2];
     renderCode($("#ci-code"), src(ci[id][0]), ci[id][1]);
   });
+
+  /* ---------- exemplo de projeto ---------- */
+  const project = {
+    "ex-wf": [".github/workflows/danger.yaml", "yaml", 'Testa as regras e depois revisa o PR. Se você já criou o <code>danger.yml</code> do nível 5, substitua-o por este: dois workflows fariam o Danger rodar em dobro.'],
+    "ex-config": ["danger/config.ts", "typescript", 'Pastas, limites e padrão de ticket. Para adaptar o projeto a outro time, comece por aqui.'],
+    "ex-utils": ["danger/utils.ts", "typescript", '<code>createContext</code> reduz o objeto <code>danger</code> ao que as regras usam: listas de arquivos, leitura e linhas adicionadas. Como as regras só conhecem esse <code>Context</code>, dá para testá-las com um objeto falso.'],
+    "ex-report": ["danger/report.ts", "typescript", 'O reporter central. Guarda o que cada regra encontrou, isola erros (uma regra quebrada vira <code>fail</code> e as demais continuam) e publica tudo com o placar no final.'],
+    "ex-hygiene": ["danger/rules/pr-hygiene.ts", "typescript", 'Descrição, ID da história no título e tamanho do PR.'],
+    "ex-apex": ["danger/rules/apex.ts", "typescript", 'Par <code>-meta.xml</code>, teste correspondente e verificações linha a linha em <code>classes/</code>.'],
+    "ex-metadata": ["danger/rules/metadata.ts", "typescript", '<code>apiVersion</code>, campos, profiles, flows e arquivos removidos de <code>force-app/main/default</code>.'],
+    "ex-lwc": ["danger/rules/lwc.ts", "typescript", 'Componente novo sem testes Jest, <code>.only</code> esquecido e <code>console.log</code>.'],
+    "ex-datapacks": ["danger/rules/datapacks.ts", "typescript", 'JSON, namespace, URLs, IDs fixos e a integridade de cada pasta <code>datapacks/&lt;Tipo&gt;/&lt;Nome&gt;</code>.'],
+    "ex-dangerfile": ["dangerfile.ts", "typescript", 'Só monta as peças: cria o contexto, executa a lista de regras e publica. É o único arquivo que importa as funções do <code>danger</code>.'],
+    "ex-pkg": ["package.json", "json", 'Scripts e dependências. Junte ao <code>package.json</code> que o projeto SFDX já tem e versione o <code>package-lock.json</code>, exigido pelo <code>npm ci</code>.'],
+  };
+  const showFile = (id) => {
+    const [path, lang, text] = project[id];
+    $("#ex-text").innerHTML = text;
+    $("#ex-code").dataset.lang = lang;
+    renderCode($("#ex-code"), src(id), path);
+  };
+  bindTabs(Object.keys(project), showFile);
+  showFile("ex-dangerfile"); /* o dangerfile abre primeiro: mostra como as peças se encaixam */
 
   /* ---------- índice ativo ---------- */
   const links = $$(".toc a");
@@ -1513,5 +2119,28 @@ danger:
   }
   q.addEventListener("input", filterApi);
   filterApi();
+})();
+
+/* ---------- barra de progresso de leitura ---------- */
+(() => {
+  const bar = document.getElementById("read-progress");
+  const fill = bar.firstElementChild;
+  let queued = false;
+  function update() {
+    queued = false;
+    const el = document.scrollingElement || document.documentElement;
+    const max = el.scrollHeight - el.clientHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+    fill.style.transform = `scaleX(${ratio})`;
+    bar.setAttribute("aria-valuenow", Math.round(ratio * 100));
+  }
+  function schedule() {
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  /* a altura da página muda com os exemplos, o simulador e o filtro da referência */
+  if ("ResizeObserver" in window) new ResizeObserver(schedule).observe(document.body);
+  update();
 })();
 </script>
